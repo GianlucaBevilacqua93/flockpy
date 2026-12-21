@@ -1,0 +1,28 @@
+/* FlowPy 2 — Blockly Zelos readability overrides */
+.fg-blockly-host {
+    width: 100%;
+    height: 100%;
+}
+
+.blocklyText {
+    font-family: var(--fg-font-sans) !important;
+    font-size: var(--fg-text-lg) !important;
+    font-weight: 600 !important;
+}
+
+.blocklyToolboxCategoryLabel {
+    font-family: var(--fg-font-sans) !important;
+    font-size: var(--fg-text-sm) !important;
+    font-weight: 600 !important;
+}
+
+.blocklyToolboxCategory {
+    min-height: var(--fg-touch-min) !important;
+    padding: 0.4rem 0.65rem !important;
+}
+
+.blocklyHtmlInput {
+    font-family: var(--fg-font-sans) !important;
+    font-size: var(--fg-text-base) !important;
+    font-weight: 600 !important;
+}

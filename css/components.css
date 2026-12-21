@@ -1,0 +1,579 @@
+/* FlowPy 2 — UI Components */
+.fg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: var(--fg-touch-min);
+    min-width: var(--fg-touch-min);
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--fg-radius-sm);
+    border: 2px solid var(--fg-border);
+    background: var(--fg-surface);
+    color: var(--fg-text);
+    font-family: inherit;
+    font-size: var(--fg-text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.fg-btn:hover:not(:disabled) {
+    background: var(--fg-surface-alt);
+}
+
+.fg-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+
+.fg-btn-primary {
+    background: var(--fg-accent);
+    border-color: var(--fg-accent);
+    color: var(--fg-accent-text);
+}
+
+.fg-btn-primary:hover:not(:disabled) {
+    background: var(--fg-accent-hover);
+}
+
+.fg-btn-success {
+    background: var(--fg-success);
+    border-color: var(--fg-success);
+    color: #FFFFFF;
+}
+
+.fg-btn-success:hover:not(:disabled) {
+    background: #166534;
+    border-color: #166534;
+}
+
+.fg-btn-danger {
+    background: var(--fg-danger);
+    border-color: var(--fg-danger);
+    color: #FFFFFF;
+}
+
+.fg-btn-danger:hover:not(:disabled) {
+    background: #991B1B;
+    border-color: #991B1B;
+}
+
+.fg-btn-active,
+.fg-tab.is-active {
+    background: var(--fg-accent);
+    border-color: var(--fg-accent);
+    color: var(--fg-accent-text);
+}
+
+.fg-select,
+.fg-input {
+    min-height: var(--fg-touch-min);
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--fg-radius-sm);
+    border: 2px solid var(--fg-border);
+    background: var(--fg-surface);
+    color: var(--fg-text);
+    font-family: inherit;
+    font-size: var(--fg-text-sm);
+}
+
+.fg-tab {
+    flex: 1 1 0;
+    min-height: var(--fg-touch-min);
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--fg-text);
+    font-family: inherit;
+    font-size: var(--fg-text-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.fg-tab.is-active {
+    background: var(--fg-surface);
+    color: var(--fg-accent);
+    border-bottom-color: var(--fg-accent);
+}
+
+/* Stage: Console & Turtle */
+.fg-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100%;
+}
+
+.fg-turtle-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #FFFFFF;
+    border: 2px solid var(--fg-border);
+    border-radius: var(--fg-radius-sm);
+    padding: 0.4rem;
+}
+
+.fg-turtle-canvas {
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    display: block;
+}
+
+.fg-console-out {
+    flex: 1 1 10rem;
+    min-height: 10rem;
+    overflow: auto;
+    padding: 0.75rem;
+    border-radius: var(--fg-radius-sm);
+    background: var(--fg-console-bg);
+    color: var(--fg-console-fg);
+    font-family: var(--fg-font-mono);
+    font-size: var(--fg-text-base);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.fg-console-input-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.fg-console-input-row .fg-input {
+    flex: 1 1 auto;
+}
+
+/* Variables table */
+.fg-vars-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fg-text-sm);
+}
+
+.fg-vars-table th,
+.fg-vars-table td {
+    text-align: left;
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--fg-border);
+}
+
+.fg-vars-table th {
+    background: var(--fg-surface-alt);
+    font-weight: 700;
+}
+
+.fg-vars-empty {
+    color: var(--fg-text-muted);
+    font-size: var(--fg-text-sm);
+}
+
+/* Python preview & editor */
+.fg-python-pre,
+.fg-python-editor {
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: var(--fg-radius-sm);
+    background: var(--fg-console-bg);
+    color: var(--fg-console-fg);
+    font-family: var(--fg-font-mono);
+    font-size: var(--fg-text-base);
+    overflow: auto;
+    white-space: pre;
+    line-height: 1.5;
+}
+
+.fg-python-editor {
+    width: 100%;
+    min-height: 22rem;
+    border: 2px solid var(--fg-border);
+    resize: vertical;
+}
+
+.fg-errors-box {
+    margin-bottom: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--fg-radius-sm);
+    background: #FEF2F2;
+    border: 2px solid var(--fg-danger);
+    color: #991B1B;
+    font-size: var(--fg-text-sm);
+    font-weight: 600;
+}
+
+/* Quick Aa Popover */
+.fg-popover {
+    position: fixed;
+    top: 4.25rem;
+    right: 1rem;
+    width: min(92vw, 22rem);
+    padding: 1rem;
+    background: var(--fg-surface);
+    border: 2px solid var(--fg-border);
+    border-radius: var(--fg-radius);
+    box-shadow: var(--fg-shadow);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.fg-popover-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+/* Flowchart editor & inspector popover */
+.fg-flowchart-stage {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.fg-fc-editor {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+}
+
+.fg-fc-funcbar,
+.fg-fc-palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--fg-surface);
+    border-bottom: 1px solid var(--fg-border);
+}
+
+.fg-fc-canvas-wrap {
+    flex: 1 1 auto;
+    overflow: auto;
+    padding: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.fg-fc-svg {
+    display: block;
+    overflow: visible;
+}
+
+.fg-fc-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(8rem, 1fr));
+    gap: 0.45rem;
+    max-height: 18rem;
+    overflow: auto;
+}
+
+.fg-inspector-popover {
+    position: fixed;
+    top: 5rem;
+    right: 2rem;
+    width: min(92vw, 24rem);
+    max-height: calc(100vh - 7rem);
+    overflow: auto;
+    padding: 1rem;
+    background: var(--fg-surface);
+    border: 2px solid var(--fg-accent);
+    border-radius: var(--fg-radius);
+    box-shadow: var(--fg-shadow);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.fg-inspector-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.fg-inspector-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.fg-inspector-field label {
+    font-weight: 600;
+    font-size: var(--fg-text-sm);
+}
+
+.fg-expr-input-row {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.fg-expr-input-row .fg-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.fg-field-error {
+    color: var(--fg-danger);
+    font-size: var(--fg-text-sm);
+    font-weight: 600;
+}
+
+.fg-inspector-adv {
+    border-top: 1px solid var(--fg-border);
+    padding-top: 0.5rem;
+}
+
+.fg-inspector-adv summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: var(--fg-text-sm);
+    margin-bottom: 0.5rem;
+}
+
+.fg-mini-blockly-wrap {
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    border: 2px solid var(--fg-border);
+    border-radius: var(--fg-radius-sm);
+    background: var(--fg-surface-alt);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.fg-mini-blockly-host {
+    width: 100%;
+    height: 12rem;
+}
+
+/* Top Menubar & Dropdowns */
+.fg-menubar {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+}
+
+.fg-menu-wrap {
+    position: relative;
+}
+
+.fg-menu-dropdown {
+    position: absolute;
+    top: calc(100% + 0.3rem);
+    left: 0;
+    min-width: 14rem;
+    padding: 0.4rem;
+    background: var(--fg-surface);
+    border: 2px solid var(--fg-border);
+    border-radius: var(--fg-radius-sm);
+    box-shadow: var(--fg-shadow);
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.fg-menu-item {
+    width: 100%;
+    justify-content: flex-start;
+    border: 1px solid transparent;
+    background: transparent;
+    text-align: left;
+}
+
+.fg-menu-item:hover:not(:disabled) {
+    background: var(--fg-surface-alt);
+    border-color: var(--fg-border);
+}
+
+.fg-menu-sep {
+    height: 1px;
+    background: var(--fg-border);
+    margin: 0.2rem 0;
+}
+
+/* Mobile Blocker con animazione a tema FlockPy */
+.fg-mobile-blocker {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #0F172A, #1E293B, #1D4ED8);
+    background-size: 200% 200%;
+    animation: flockBgShift 6s ease infinite;
+}
+
+.fg-mobile-card {
+    max-width: 24rem;
+    width: 100%;
+    padding: 1.75rem;
+    border-radius: var(--fg-radius);
+    background: var(--fg-surface);
+    color: var(--fg-text);
+    border: 2px solid var(--fg-accent);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.fg-mobile-card h1 {
+    margin: 0;
+    font-size: var(--fg-text-xl);
+}
+
+.fg-mobile-card p {
+    margin: 0;
+    font-size: var(--fg-text-sm);
+    color: var(--fg-text-muted);
+}
+
+.fg-mobile-anim .mb-blk {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: flockFloat 2.4s ease-in-out infinite;
+}
+.fg-mobile-anim .mb-b2 { animation-delay: 0.25s; }
+.fg-mobile-anim .mb-b3 { animation-delay: 0.5s; }
+
+@keyframes flockFloat {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-6px) scale(1.03); }
+}
+
+@keyframes flockBgShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Editor HTML con sintassi evidenziata */
+.fg-html-editor-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background: rgba(15, 23, 42, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.fg-html-editor-card {
+    width: min(96vw, 66rem);
+    max-height: 92vh;
+    background: var(--fg-surface);
+    color: var(--fg-text);
+    border: 2px solid var(--fg-accent);
+    border-radius: var(--fg-radius);
+    box-shadow: var(--fg-shadow);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    overflow: hidden;
+}
+
+.fg-html-editor-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 0.85rem;
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+@media (max-width: 900px) {
+    .fg-html-editor-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.fg-html-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-height: 0;
+}
+
+.fg-html-label {
+    font-weight: 700;
+    font-size: var(--fg-text-sm);
+}
+
+.fg-code-wrap {
+    position: relative;
+    height: 18rem;
+    border: 2px solid var(--fg-border);
+    border-radius: var(--fg-radius-sm);
+    background: #0F172A;
+    overflow: hidden;
+}
+
+.fg-code-hl,
+.fg-code-ta {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0.75rem;
+    font-family: var(--fg-font-mono);
+    font-size: 1rem;
+    line-height: 1.5;
+    tab-size: 2;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow: auto;
+}
+
+.fg-code-hl {
+    pointer-events: none;
+    color: #F8FAFC;
+}
+
+.fg-code-ta {
+    background: transparent;
+    color: transparent;
+    caret-color: #FACC15;
+    border: none;
+    resize: none;
+    outline: none;
+}
+
+.hl-tag { color: #38BDF8; font-weight: 600; }
+.hl-attr { color: #FBBF24; }
+.hl-str { color: #4ADE80; }
+.hl-comm { color: #94A3B8; font-style: italic; }
+
+/* Sintassi evidenziata Python (main.py / mylib.py) */
+.fg-py-wrap {
+    height: 17rem;
+}
+.py-kw { color: #C084FC; font-weight: 700; }
+.py-bi { color: #38BDF8; }
+.py-str { color: #4ADE80; }
+.py-num { color: #FB923C; }
+.py-comm { color: #94A3B8; font-style: italic; }
+
+.fg-html-preview {
+    flex: 1 1 auto;
+    min-height: 18rem;
+    overflow: auto;
+    padding: 0.75rem;
+    border: 2px solid var(--fg-border);
+    border-radius: var(--fg-radius-sm);
+    background: #FFFFFF;
+    color: #111827;
+}

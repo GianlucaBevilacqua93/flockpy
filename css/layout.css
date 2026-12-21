@@ -1,0 +1,167 @@
+/* FlowPy 2 — Shell responsive layout */
+.fg-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+}
+
+.fg-topbar {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--fg-surface);
+    border-bottom: 2px solid var(--fg-border);
+    box-shadow: var(--fg-shadow);
+    z-index: 30;
+}
+
+.fg-topbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.fg-brand {
+    font-size: var(--fg-text-lg);
+    font-weight: 700;
+    margin-right: 0.5rem;
+    color: var(--fg-accent);
+}
+
+.fg-small-screen-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--fg-warning);
+    color: #FFFFFF;
+    font-size: var(--fg-text-sm);
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .fg-small-screen-banner:not(.is-dismissed) {
+        display: flex;
+    }
+}
+
+.fg-main-grid {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 1fr minmax(20rem, 28rem);
+    min-height: 0;
+    overflow: hidden;
+}
+
+.fg-editors-area {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.fg-editors-split {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.fg-editors-split[data-view="split"] {
+    grid-template-columns: 1fr 1fr;
+}
+
+.fg-pane {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--fg-surface);
+}
+
+.fg-pane-flowchart {
+    border-left: 2px solid var(--fg-border);
+    overflow: auto;
+    background: var(--fg-bg);
+}
+
+.fg-editors-split[data-view="blocks"] .fg-pane-flowchart {
+    display: none;
+}
+
+.fg-editors-split[data-view="flowchart"] .fg-pane-blocks {
+    display: none;
+}
+
+.fg-right-panel {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    border-left: 2px solid var(--fg-border);
+    background: var(--fg-surface);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.fg-right-tabs {
+    position: relative;
+    z-index: 11;
+    display: flex;
+    border-bottom: 2px solid var(--fg-border);
+    background: var(--fg-surface-alt);
+}
+
+.fg-right-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 0.75rem;
+}
+
+.fg-btn.fg-drawer-toggle {
+    display: none;
+}
+
+@media (max-width: 1099px) {
+    .fg-main-grid {
+        grid-template-columns: 1fr;
+    }
+    .fg-editors-split[data-view="split"] {
+        grid-template-columns: 1fr;
+    }
+    .fg-btn.fg-drawer-toggle {
+        display: inline-flex;
+    }
+    .fg-right-panel {
+        position: fixed;
+        top: 4rem;
+        right: 0;
+        bottom: 0;
+        width: min(92vw, 28rem);
+        z-index: 30;
+        box-shadow: -4px 0 20px rgba(0, 0, 0, 0.25);
+        transform: translateX(100%);
+        transition: transform 0.2s ease;
+    }
+    .fg-right-panel.is-open {
+        transform: translateX(0);
+    }
+}
+
+.hidden {
+    display: none !important;
+}

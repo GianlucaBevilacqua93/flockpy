@@ -1,0 +1,127 @@
+/* FlowPy 2 — Design tokens & accessibility scale */
+@font-face {
+    font-family: 'Atkinson Hyperlegible';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../vendor/fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Atkinson Hyperlegible';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../vendor/fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2');
+}
+
+:root {
+    --fg-scale: 1;
+    --fg-font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    --fg-font-mono: 'Cascadia Code', 'Fira Code', Consolas, 'Courier New', monospace;
+
+    /* Typography in rem (base 16px * --fg-scale) */
+    --fg-text-sm: 1rem;        /* >= 16px at scale 1 */
+    --fg-text-base: 1.125rem;  /* 18px at scale 1 */
+    --fg-text-lg: 1.25rem;     /* 20px at scale 1 */
+    --fg-text-xl: 1.5rem;      /* 24px at scale 1 */
+
+    --fg-touch-min: 3rem;      /* 48px */
+    --fg-radius: 0.625rem;
+    --fg-radius-sm: 0.375rem;
+    --fg-gap: 0.75rem;
+
+    /* Light theme (WCAG AA >= 4.5:1) */
+    --fg-bg: #F4F6F9;
+    --fg-surface: #FFFFFF;
+    --fg-surface-alt: #E9EEF5;
+    --fg-border: #B8C4D4;
+    --fg-text: #111827;
+    --fg-text-muted: #374151;
+    --fg-accent: #1D4ED8;
+    --fg-accent-hover: #1E40AF;
+    --fg-accent-text: #FFFFFF;
+    --fg-success: #15803D;
+    --fg-warning: #B45309;
+    --fg-danger: #B91C1C;
+    --fg-highlight: #FACC15;
+    --fg-console-bg: #0F172A;
+    --fg-console-fg: #F8FAFC;
+    --fg-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --fg-bg: #0F172A;
+        --fg-surface: #1E293B;
+        --fg-surface-alt: #283548;
+        --fg-border: #475569;
+        --fg-text: #F8FAFC;
+        --fg-text-muted: #CBD5E1;
+        --fg-accent: #3B82F6;
+        --fg-accent-hover: #60A5FA;
+        --fg-accent-text: #FFFFFF;
+        --fg-success: #22C55E;
+        --fg-warning: #F59E0B;
+        --fg-danger: #EF4444;
+        --fg-console-bg: #020617;
+        --fg-console-fg: #F1F5F9;
+        --fg-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+}
+
+:root[data-theme="dark"] {
+    --fg-bg: #0F172A;
+    --fg-surface: #1E293B;
+    --fg-surface-alt: #283548;
+    --fg-border: #475569;
+    --fg-text: #F8FAFC;
+    --fg-text-muted: #CBD5E1;
+    --fg-accent: #3B82F6;
+    --fg-accent-hover: #60A5FA;
+    --fg-accent-text: #FFFFFF;
+    --fg-success: #22C55E;
+    --fg-warning: #F59E0B;
+    --fg-danger: #EF4444;
+    --fg-console-bg: #020617;
+    --fg-console-fg: #F1F5F9;
+    --fg-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-contrast="high"] {
+    --fg-bg: #000000;
+    --fg-surface: #111111;
+    --fg-surface-alt: #1F1F1F;
+    --fg-border: #FFFFFF;
+    --fg-text: #FFFFFF;
+    --fg-text-muted: #FDE047;
+    --fg-accent: #2563EB;
+    --fg-accent-hover: #1D4ED8;
+    --fg-accent-text: #FFFFFF;
+}
+
+:root[data-font="atkinson"] {
+    --fg-font-sans: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+}
+
+html {
+    font-size: calc(16px * var(--fg-scale, 1));
+}
+
+body {
+    margin: 0;
+    font-family: var(--fg-font-sans);
+    font-size: var(--fg-text-base);
+    line-height: 1.45;
+    color: var(--fg-text);
+    background: var(--fg-bg);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+:focus-visible {
+    outline: 3px solid var(--fg-highlight);
+    outline-offset: 2px;
+}
