@@ -17,7 +17,7 @@ parole chiave e argomenti github:
 
 **[🇮🇹 Italiano](#-italiano) | [🇬🇧 English](#-english)**
 
-> **[🌐 Apri FlockPy Online (GitHub Pages)](https://gianlucabevilacqua93.github.io/FlockPy/)**
+> **[🌐 Apri FlockPy Online (GitHub Pages)]([https://gianlucabevilacqua93.github.io/FlockPy/](https://gianlucabevilacqua93.github.io/flockpy/))**
 
 ---
 
