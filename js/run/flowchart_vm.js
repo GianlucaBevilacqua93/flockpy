@@ -224,6 +224,38 @@
                 }
                 return entry.value;
             }
+            case 'Index': {
+                var tgtVal = await this._evalAst(ast.target, scope, depth);
+                var idxVal2 = await this._evalAst(ast.index, scope, depth);
+                if (Array.isArray(tgtVal) || typeof tgtVal === 'string') {
+                    var i2 = Math.trunc(Number(idxVal2));
+                    if (i2 < 0 || i2 >= tgtVal.length) throw new Error('Indice fuori limiti: [' + i2 + ']');
+                    return tgtVal[i2];
+                }
+                if (tgtVal && typeof tgtVal === 'object' && !tgtVal.__isSet) {
+                    return tgtVal[String(idxVal2)];
+                }
+                throw new Error('Oggetto non indicizzabile');
+            }
+            case 'ListComp': {
+                var iterSeq = await this._evalAst(ast.iter, scope, depth);
+                var lcArr = Array.isArray(iterSeq) ? iterSeq : [];
+                var lcOut = [];
+                var prevBinding = Object.prototype.hasOwnProperty.call(scope, ast.varName) ? scope[ast.varName] : undefined;
+                for (var lci = 0; lci < lcArr.length; lci++) {
+                    scope[ast.varName] = { type: 'Integer', isArray: false, value: lcArr[lci] };
+                    lcOut.push(await this._evalAst(ast.expr, scope, depth));
+                }
+                if (prevBinding === undefined) delete scope[ast.varName];
+                else scope[ast.varName] = prevBinding;
+                return lcOut;
+            }
+            case 'Ternary': {
+                var cVal = await this._evalAst(ast.cond, scope, depth);
+                return Boolean(cVal)
+                    ? await this._evalAst(ast.trueExpr, scope, depth)
+                    : await this._evalAst(ast.falseExpr, scope, depth);
+            }
             case 'Unary': {
                 var v = await this._evalAst(ast.operand, scope, depth);
                 if (ast.id === 'Not') return !Boolean(v);
@@ -243,7 +275,11 @@
                 switch (ast.id) {
                     case 'Add':
                         if (typeof l === 'string' && typeof r === 'string') return l + r;
-                        if (Array.isArray(l) && Array.isArray(r)) return l.concat(r);
+                        if (Array.isArray(l) && Array.isArray(r)) {
+                            var combined = l.concat(r);
+                            if (l.__isTuple && r.__isTuple) combined.__isTuple = true;
+                            return combined;
+                        }
                         return Number(l) + Number(r);
                     case 'Subtract': return Number(l) - Number(r);
                     case 'Multiply':
@@ -369,6 +405,76 @@
                         return await this._execFunction(userFn, args, depth + 1);
                     }
                 }
+            }
+            case 'MethodCall': {
+                var mArgs = [];
+                for (var mai = 0; mai < (ast.args || []).length; mai++) {
+                    mArgs.push(await this._evalAst(ast.args[mai], scope, depth));
+                }
+                var tgtEntry = scope[ast.target];
+                if (!tgtEntry) throw new Error('Variabile non definita: ' + ast.target);
+                var mLow = String(ast.method || '').toLowerCase();
+                var tv = tgtEntry.value;
+                if (mLow === 'append') {
+                    if (!Array.isArray(tv) || tv.__isTuple) throw new Error(ast.target + ' non è una lista');
+                    tv.push(mArgs[0]);
+                    return null;
+                }
+                if (mLow === 'insert') {
+                    if (!Array.isArray(tv) || tv.__isTuple) throw new Error(ast.target + ' non è una lista');
+                    var insIdx = Math.max(0, Math.trunc(Number(mArgs[0])));
+                    tv.splice(insIdx, 0, mArgs[1]);
+                    return null;
+                }
+                if (mLow === 'remove') {
+                    if (!Array.isArray(tv) || tv.__isTuple) throw new Error(ast.target + ' non è una lista');
+                    var rmPos = tv.indexOf(mArgs[0]);
+                    if (rmPos === -1) throw new Error('Elemento non trovato nella lista: ' + mArgs[0]);
+                    tv.splice(rmPos, 1);
+                    return null;
+                }
+                if (mLow === 'pop') {
+                    if (Array.isArray(tv) && !tv.__isTuple) {
+                        var pIdx = mArgs.length === 0 ? (tv.length - 1) : Math.trunc(Number(mArgs[0]));
+                        if (pIdx < 0 || pIdx >= tv.length) throw new Error('Indice fuori limiti per pop: ' + pIdx);
+                        return tv.splice(pIdx, 1)[0];
+                    }
+                    if (tv && typeof tv === 'object' && !tv.__isSet) {
+                        var pk = String(mArgs[0]);
+                        if (Object.prototype.hasOwnProperty.call(tv, pk)) {
+                            var pv = tv[pk];
+                            delete tv[pk];
+                            return pv;
+                        }
+                        if (mArgs.length >= 2) return mArgs[1];
+                        throw new Error('Chiave non trovata nel dizionario: ' + pk);
+                    }
+                    throw new Error(ast.target + ' non supporta pop()');
+                }
+                if (mLow === 'add') {
+                    if (!tv || !tv.__isSet) throw new Error(ast.target + ' non è un insieme (set)');
+                    if (tv.values.indexOf(mArgs[0]) === -1) tv.values.push(mArgs[0]);
+                    return null;
+                }
+                if (mLow === 'discard') {
+                    if (!tv || !tv.__isSet) throw new Error(ast.target + ' non è un insieme (set)');
+                    var dPos = tv.values.indexOf(mArgs[0]);
+                    if (dPos !== -1) tv.values.splice(dPos, 1);
+                    return null;
+                }
+                if (mLow === 'clear') {
+                    if (Array.isArray(tv) && !tv.__isTuple) { tv.length = 0; return null; }
+                    if (tv && tv.__isSet) { tv.values.length = 0; return null; }
+                    if (tv && typeof tv === 'object') {
+                        Object.keys(tv).forEach(function (dk) { delete tv[dk]; });
+                        return null;
+                    }
+                    throw new Error(ast.target + ' non supporta clear()');
+                }
+                if (mLow === 'strip') return String(tv == null ? '' : tv).trim();
+                if (mLow === 'lower') return String(tv == null ? '' : tv).toLowerCase();
+                if (mLow === 'upper') return String(tv == null ? '' : tv).toUpperCase();
+                throw new Error('Metodo non supportato: ' + ast.target + '.' + ast.method);
             }
         }
         return null;
@@ -503,9 +609,14 @@
                         break;
                     }
                     if (vRef.varRef.subscript) {
-                        var idx = Math.trunc(await this._evalAst(vRef.varRef.subscript, scope, depth));
-                        if (idx < 0 || idx >= target.value.length) throw new Error('Indice fuori limiti: ' + idx);
-                        target.value[idx] = rawVal;
+                        var subValSet = await this._evalAst(vRef.varRef.subscript, scope, depth);
+                        if (target.value && typeof target.value === 'object' && !Array.isArray(target.value) && !target.value.__isSet) {
+                            target.value[String(subValSet)] = rawVal;
+                        } else {
+                            var idx = Math.trunc(Number(subValSet));
+                            if (idx < 0 || idx >= target.value.length) throw new Error('Indice fuori limiti: ' + idx);
+                            target.value[idx] = rawVal;
+                        }
                     } else {
                         target.type = autoType;
                         target.isArray = autoType === 'List';
@@ -543,8 +654,14 @@
                         if (this.cb.onInputPrompt) this.cb.onInputPrompt(slName + ' (lista)');
                         var slLine = await this._waitInput();
                         var slTokens = slLine.trim() ? slLine.trim().split(/\s+/) : [];
-                        slTarget.isArray = true;
-                        slTarget.value = slTokens.map(function (tok) { return parseInputToken(tok, slTarget.type); });
+                        var parsedTokens = slTokens.map(function (tok) { return parseInputToken(tok, slTarget.type); });
+                        if (slRef.varRef.subscript) {
+                            var slSubIdx = Math.trunc(await this._evalAst(slRef.varRef.subscript, scope, depth));
+                            slTarget.value[slSubIdx] = parsedTokens;
+                        } else {
+                            slTarget.isArray = true;
+                            slTarget.value = parsedTokens;
+                        }
                         break;
                     }
                     if (s.inputMode === 'list') {
@@ -653,9 +770,13 @@
                     var tgToken = await evalTgField(s.botToken);
                     var tgChat = await evalTgField(s.chatId);
                     var tgChan = await evalTgField(s.channelId);
+                    if (/^(INSERISCI_BOT_TOKEN)$/i.test(tgToken)) tgToken = '';
+                    if (!tgToken && this.cb && this.cb.telegramConfig) {
+                        tgToken = String(this.cb.telegramConfig.token || this.cb.telegramConfig.botToken || '').trim();
+                    }
                     if (/^(AUTO|INSERISCI_CHAT_ID)$/i.test(tgChat)) tgChat = '';
                     if (!tgToken) {
-                        throw new Error('Connetti Telegram: specifica il Bot Token');
+                        throw new Error('Connetti Telegram: specifica il Bot Token nel blocco o in Strumenti -> Collega Telegram');
                     }
                     var isAutoTg = !tgChat && !tgChan;
                     this._tgConn = {

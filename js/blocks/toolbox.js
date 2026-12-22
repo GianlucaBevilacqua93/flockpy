@@ -90,8 +90,32 @@
             varItems.push(blockItem('fg_expr_array_get_select', {
                 inputs: { INDEX: numBlock(0) }
             }));
+            varItems.push(blockItem('fg_expr_index', {
+                inputs: {
+                    TARGET: {
+                        block: {
+                            type: 'fg_expr_array_get_select',
+                            fields: { VAR: knownVars[0] || 'x' },
+                            inputs: { INDEX: numBlock(0) }
+                        }
+                    },
+                    INDEX: numBlock(0)
+                }
+            }));
         }
         varItems.push(
+            blockItem('fg_expr_index', {
+                inputs: {
+                    TARGET: {
+                        block: {
+                            type: 'fg_expr_array_get',
+                            fields: { VAR: 'matrice' },
+                            inputs: { INDEX: numBlock(0) }
+                        }
+                    },
+                    INDEX: numBlock(0)
+                }
+            }),
             blockItem('fg_expr_list', {
                 extraState: { itemCount: 2 },
                 inputs: { ITEM0: numBlock(1), ITEM1: numBlock(2) }
@@ -219,8 +243,7 @@
                     }),
                     blockItem('fg_expr_concat', {
                         inputs: { A: strBlock('Ciao '), B: varBlock('nome') }
-                    }),
-                    blockItem('fg_expr_raw')
+                    })
                 ]
             },
             {
@@ -228,25 +251,79 @@
                 name: 'Funzioni',
                 colour: '#6A1B9A',
                 contents: [
-                    blockItem('fg_function'),
-                    blockItem('fg_call'),
-                    blockItem('fg_expr_call'),
-                    friendlyFnBlock('type', varBlock('x').block),
-                    friendlyFnBlock('id', varBlock('x').block),
-                    friendlyFnBlock('ord', strBlock('A').block),
-                    friendlyFnBlock('chr', numBlock(65).block),
-                    friendlyFnBlock('range', numBlock(10).block),
-                    friendlyFnBlock('input', strBlock('Inserisci: ').block),
-                    friendlyFnBlock('int', varBlock('x').block),
-                    friendlyFnBlock('float', varBlock('x').block),
-                    friendlyFnBlock('str', varBlock('x').block),
-                    friendlyFnBlock('bool', varBlock('x').block),
-                    friendlyFnBlock('lower', varBlock('s').block),
-                    friendlyFnBlock('upper', varBlock('s').block),
-                    friendlyFnBlock('len', varBlock('lista').block),
-                    blockItem('fg_expr_round_n', {
-                        inputs: { VAL: varBlock('x'), DIGITS: numBlock(2) }
-                    })
+                    {
+                        kind: 'category',
+                        name: 'Personalizzate',
+                        colour: '#6A1B9A',
+                        contents: [
+                            blockItem('fg_function'),
+                            blockItem('fg_call'),
+                            blockItem('fg_expr_call')
+                        ]
+                    },
+                    {
+                        kind: 'category',
+                        name: 'Per variabili e tipi',
+                        colour: '#6A1B9A',
+                        contents: [
+                            friendlyFnBlock('type', varBlock('x').block),
+                            friendlyFnBlock('id', varBlock('x').block),
+                            friendlyFnBlock('int', varBlock('x').block),
+                            friendlyFnBlock('float', varBlock('x').block),
+                            friendlyFnBlock('str', varBlock('x').block),
+                            friendlyFnBlock('bool', varBlock('x').block)
+                        ]
+                    },
+                    {
+                        kind: 'category',
+                        name: 'Per stringhe',
+                        colour: '#6A1B9A',
+                        contents: [
+                            friendlyFnBlock('lower', varBlock('s').block),
+                            friendlyFnBlock('upper', varBlock('s').block),
+                            friendlyFnBlock('ord', strBlock('A').block),
+                            friendlyFnBlock('chr', numBlock(65).block)
+                        ]
+                    },
+                    {
+                        kind: 'category',
+                        name: 'Per liste, dizionari, set e tuple',
+                        colour: '#6A1B9A',
+                        contents: [
+                            blockItem('fg_col_append', {
+                                inputs: { VAL: numBlock(10) }
+                            }),
+                            blockItem('fg_col_insert', {
+                                inputs: { VAL: numBlock(10), IDX: numBlock(0) }
+                            }),
+                            blockItem('fg_col_set', {
+                                inputs: { KEY: strBlock('chiave'), VAL: numBlock(99) }
+                            }),
+                            blockItem('fg_set_add', {
+                                inputs: { VAL: numBlock(10) }
+                            }),
+                            blockItem('fg_col_remove', {
+                                inputs: { KEY: numBlock(0) }
+                            }),
+                            blockItem('fg_col_clear'),
+                            blockItem('fg_tuple_add', {
+                                inputs: { VAL: numBlock(10) }
+                            }),
+                            friendlyFnBlock('len', varBlock('lista').block)
+                        ]
+                    },
+                    {
+                        kind: 'category',
+                        name: 'Generiche',
+                        colour: '#6A1B9A',
+                        contents: [
+                            friendlyFnBlock('input', strBlock('Inserisci: ').block),
+                            friendlyFnBlock('range', numBlock(10).block),
+                            blockItem('fg_expr_round_n', {
+                                inputs: { VAL: varBlock('x'), DIGITS: numBlock(2) }
+                            })
+                        ]
+                    }
                 ]
             },
             {

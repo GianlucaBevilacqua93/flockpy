@@ -628,6 +628,112 @@
                 this.setTooltip('Legge un campo HTML in una variabile già impostata');
             }
         }, {});
+
+        // Collezioni: inserimento, modifica e cancellazione (liste, dizionari/mappe, set, tuple)
+        B.Blocks['fg_col_append'] = attachExtraStateSupport({
+            init: function () {
+                this.appendValueInput('VAL').appendField('aggiungi');
+                this.appendDummyInput()
+                    .appendField('in lista')
+                    .appendField(new B.FieldTextInput('lista'), 'VAR');
+                this.setInputsInline(true);
+                this.setPreviousStatement(true, null);
+                this.setNextStatement(true, null);
+                this.setColour(CATEGORY_COLOURS.variables);
+                this.setTooltip('Inserisce un elemento in fondo alla lista (append)');
+            }
+        }, {});
+
+        B.Blocks['fg_col_insert'] = attachExtraStateSupport({
+            init: function () {
+                this.appendValueInput('VAL').appendField('inserisci');
+                this.appendValueInput('IDX')
+                    .appendField('in lista')
+                    .appendField(new B.FieldTextInput('lista'), 'VAR')
+                    .appendField('alla posizione');
+                this.setInputsInline(true);
+                this.setPreviousStatement(true, null);
+                this.setNextStatement(true, null);
+                this.setColour(CATEGORY_COLOURS.variables);
+                this.setTooltip('Inserisce un elemento nella lista alla posizione indicata (insert)');
+            }
+        }, {});
+
+        B.Blocks['fg_col_set'] = attachExtraStateSupport({
+            init: function () {
+                this.appendValueInput('KEY')
+                    .appendField('imposta in')
+                    .appendField(new B.FieldTextInput('collezione'), 'VAR')
+                    .appendField('[');
+                this.appendValueInput('VAL').appendField('] =');
+                this.setInputsInline(true);
+                this.setPreviousStatement(true, null);
+                this.setNextStatement(true, null);
+                this.setColour(CATEGORY_COLOURS.variables);
+                this.setTooltip('Modifica o inserisce un elemento in lista (indice) o dizionario/mappa (chiave)');
+            }
+        }, {});
+
+        B.Blocks['fg_set_add'] = attachExtraStateSupport({
+            init: function () {
+                this.appendValueInput('VAL').appendField('aggiungi');
+                this.appendDummyInput()
+                    .appendField('a insieme (set)')
+                    .appendField(new B.FieldTextInput('insieme'), 'VAR');
+                this.setInputsInline(true);
+                this.setPreviousStatement(true, null);
+                this.setNextStatement(true, null);
+                this.setColour(CATEGORY_COLOURS.variables);
+                this.setTooltip('Inserisce un elemento in un insieme set (add)');
+            }
+        }, {});
+
+        B.Blocks['fg_col_remove'] = attachExtraStateSupport({
+            init: function () {
+                this.appendValueInput('KEY')
+                    .appendField('rimuovi')
+                    .appendField(new B.FieldDropdown([
+                        ['valore da lista', 'list_remove'],
+                        ['posizione da lista', 'list_pop'],
+                        ['chiave da dizionario/mappa', 'dict_pop'],
+                        ['valore da insieme (set)', 'set_discard']
+                    ]), 'MODE');
+                this.appendDummyInput()
+                    .appendField('da')
+                    .appendField(new B.FieldTextInput('collezione'), 'VAR');
+                this.setInputsInline(true);
+                this.setPreviousStatement(true, null);
+                this.setNextStatement(true, null);
+                this.setColour(CATEGORY_COLOURS.variables);
+                this.setTooltip('Cancella un elemento da lista, dizionario/mappa o insieme (remove / pop / discard)');
+            }
+        }, {});
+
+        B.Blocks['fg_col_clear'] = attachExtraStateSupport({
+            init: function () {
+                this.appendDummyInput()
+                    .appendField('svuota (lista / dizionario / set)')
+                    .appendField(new B.FieldTextInput('collezione'), 'VAR');
+                this.setPreviousStatement(true, null);
+                this.setNextStatement(true, null);
+                this.setColour(CATEGORY_COLOURS.variables);
+                this.setTooltip('Rimuove tutti gli elementi dalla collezione (clear)');
+            }
+        }, {});
+
+        B.Blocks['fg_tuple_add'] = attachExtraStateSupport({
+            init: function () {
+                this.appendValueInput('VAL').appendField('aggiungi');
+                this.appendDummyInput()
+                    .appendField('a tupla')
+                    .appendField(new B.FieldTextInput('tupla'), 'VAR');
+                this.setInputsInline(true);
+                this.setPreviousStatement(true, null);
+                this.setNextStatement(true, null);
+                this.setColour(CATEGORY_COLOURS.variables);
+                this.setTooltip('Crea una nuova tupla aggiungendo un elemento in coda');
+            }
+        }, {});
     }
 
     registerStatementBlocks();

@@ -69,10 +69,19 @@
                     break;
                 }
                 return null;
-            case 'Assign':
+            case 'Assign': {
+                var subM = /^([A-Za-z_]\w*)\[([^\[\]]+)\]$/.exec(String(stmt.variable || '').trim());
+                if (subM) {
+                    block.type = 'fg_col_set';
+                    block.fields.VAR = subM[1];
+                    block.inputs.KEY = exprToInput(subM[2]);
+                    if (stmt.expression) block.inputs.VAL = exprToInput(stmt.expression);
+                    break;
+                }
                 block.fields.VAR = stmt.variable || '';
                 if (stmt.expression) block.inputs.EXPR = exprToInput(stmt.expression);
                 break;
+            }
             case 'Input':
                 block.fields.VAR = stmt.variable || '';
                 block.fields.INPUT_MODE = stmt.inputMode || 'single';
@@ -136,9 +145,49 @@
                     block.inputs.BODY = { block: chainStatements(stmt.body) };
                 }
                 break;
-            case 'Call':
+            case 'Call': {
+                var parsedCall = (FG.Expr && FG.Expr.parseExpression) ? FG.Expr.parseExpression(stmt.expression || '') : null;
+                if (parsedCall && !parsedCall.error && parsedCall.ast && parsedCall.ast.nodeType === 'MethodCall') {
+                    var mc = parsedCall.ast;
+                    var ml = String(mc.method || '').toLowerCase();
+                    var arg0Txt = (mc.args && mc.args[0]) ? FG.Blocks.Expr.blockStateToExprString(FG.Blocks.Expr.astToBlockState(mc.args[0])) : '';
+                    var arg1Txt = (mc.args && mc.args[1]) ? FG.Blocks.Expr.blockStateToExprString(FG.Blocks.Expr.astToBlockState(mc.args[1])) : '';
+                    if (ml === 'append' && mc.args.length === 1) {
+                        block.type = 'fg_col_append';
+                        block.fields.VAR = mc.target;
+                        block.inputs.VAL = exprToInput(arg0Txt || '0');
+                        break;
+                    }
+                    if (ml === 'insert' && mc.args.length === 2) {
+                        block.type = 'fg_col_insert';
+                        block.fields.VAR = mc.target;
+                        block.inputs.IDX = exprToInput(arg0Txt || '0');
+                        block.inputs.VAL = exprToInput(arg1Txt || '0');
+                        break;
+                    }
+                    if (ml === 'add' && mc.args.length === 1) {
+                        block.type = 'fg_set_add';
+                        block.fields.VAR = mc.target;
+                        block.inputs.VAL = exprToInput(arg0Txt || '0');
+                        break;
+                    }
+                    if ((ml === 'remove' || ml === 'pop' || ml === 'discard') && mc.args.length >= 1) {
+                        block.type = 'fg_col_remove';
+                        block.fields.VAR = mc.target;
+                        block.fields.MODE = ml === 'remove' ? 'list_remove'
+                            : (ml === 'discard' ? 'set_discard' : (mc.args.length >= 2 ? 'dict_pop' : 'list_pop'));
+                        block.inputs.KEY = exprToInput(arg0Txt || '0');
+                        break;
+                    }
+                    if (ml === 'clear' && mc.args.length === 0) {
+                        block.type = 'fg_col_clear';
+                        block.fields.VAR = mc.target;
+                        break;
+                    }
+                }
                 block.fields.EXPR_TEXT = stmt.expression || '';
                 break;
+            }
             case 'Comment':
                 block.fields.TEXT = stmt.text || '';
                 break;
@@ -236,6 +285,9 @@
             else if (block.type === 'fg_input_select') type = 'Input';
             else if (block.type === 'fg_for_select') type = 'For';
             else if (block.type === 'fg_web_read_select') type = 'WebRead';
+            else if (block.type === 'fg_col_set' || block.type === 'fg_tuple_add') type = 'Assign';
+            else if (block.type === 'fg_col_append' || block.type === 'fg_col_insert' ||
+                block.type === 'fg_set_add' || block.type === 'fg_col_remove' || block.type === 'fg_col_clear') type = 'Call';
         }
         if (!type) return null;
         var f = block.fields || {};
@@ -245,8 +297,17 @@
 
         switch (type) {
             case 'Assign':
-                props.variable = f.VAR || '';
-                props.expression = inputToExpr(block, 'EXPR');
+                if (block.type === 'fg_col_set') {
+                    props.variable = (f.VAR || 'collezione') + '[' + (inputToExpr(block, 'KEY') || '0') + ']';
+                    props.expression = inputToExpr(block, 'VAL');
+                } else if (block.type === 'fg_tuple_add') {
+                    var tVar = f.VAR || 'tupla';
+                    props.variable = tVar;
+                    props.expression = tVar + ' + (' + (inputToExpr(block, 'VAL') || '0') + ',)';
+                } else {
+                    props.variable = f.VAR || '';
+                    props.expression = inputToExpr(block, 'EXPR');
+                }
                 break;
             case 'Input':
                 props.variable = f.VAR || '';
@@ -299,7 +360,25 @@
                 props.body = unchainStatements(block.inputs && block.inputs.BODY ? block.inputs.BODY.block : null);
                 break;
             case 'Call':
-                props.expression = f.EXPR_TEXT || '';
+                if (block.type === 'fg_col_append') {
+                    props.expression = (f.VAR || 'lista') + '.append(' + (inputToExpr(block, 'VAL') || '0') + ')';
+                } else if (block.type === 'fg_col_insert') {
+                    props.expression = (f.VAR || 'lista') + '.insert(' + (inputToExpr(block, 'IDX') || '0') + ', ' + (inputToExpr(block, 'VAL') || '0') + ')';
+                } else if (block.type === 'fg_set_add') {
+                    props.expression = (f.VAR || 'insieme') + '.add(' + (inputToExpr(block, 'VAL') || '0') + ')';
+                } else if (block.type === 'fg_col_remove') {
+                    var rVar = f.VAR || 'collezione';
+                    var rKey = inputToExpr(block, 'KEY') || '0';
+                    var rMode = f.MODE || 'list_remove';
+                    if (rMode === 'list_remove') props.expression = rVar + '.remove(' + rKey + ')';
+                    else if (rMode === 'list_pop') props.expression = rVar + '.pop(' + rKey + ')';
+                    else if (rMode === 'dict_pop') props.expression = rVar + '.pop(' + rKey + ', None)';
+                    else props.expression = rVar + '.discard(' + rKey + ')';
+                } else if (block.type === 'fg_col_clear') {
+                    props.expression = (f.VAR || 'collezione') + '.clear()';
+                } else {
+                    props.expression = f.EXPR_TEXT || '';
+                }
                 break;
             case 'Comment':
                 props.text = f.TEXT || '';

@@ -87,6 +87,13 @@
         actions.appendChild(applyBtn);
         actions.appendChild(copyBtn);
 
+        var pyBox = document.createElement('div');
+        pyBox.className = 'fg-py-box';
+
+        var mainGutter = document.createElement('pre');
+        mainGutter.className = 'fg-py-gutter';
+        mainGutter.setAttribute('aria-hidden', 'true');
+
         var codeWrap = document.createElement('div');
         codeWrap.className = 'fg-code-wrap fg-py-wrap';
 
@@ -97,25 +104,49 @@
         var editor = document.createElement('textarea');
         editor.className = 'fg-code-ta';
         editor.spellcheck = false;
+        editor.setAttribute('wrap', 'off');
         editor.setAttribute('aria-label', 'Editor codice Python main.py');
 
         codeWrap.appendChild(hlPre);
         codeWrap.appendChild(editor);
+        pyBox.appendChild(mainGutter);
+        pyBox.appendChild(codeWrap);
 
         wrap.appendChild(errorsBox);
         wrap.appendChild(actions);
-        wrap.appendChild(codeWrap);
+        wrap.appendChild(pyBox);
         mainContainer.appendChild(wrap);
 
-        // Tab 2: mylib.py (sintassi evidenziata)
+        // Tab 2: mylib.py (sintassi evidenziata, numerata e senza a capo)
+        var libBox = document.createElement('div');
+        libBox.className = 'fg-py-box';
+
+        var libGutter = document.createElement('pre');
+        libGutter.className = 'fg-py-gutter';
+        libGutter.setAttribute('aria-hidden', 'true');
+
         var libPre = document.createElement('pre');
-        libPre.className = 'fg-python-pre';
-        libPre.style.minHeight = '16rem';
-        libContainer.appendChild(libPre);
+        libPre.className = 'fg-python-pre fg-py-lib-pre';
+
+        libBox.appendChild(libGutter);
+        libBox.appendChild(libPre);
+        libContainer.appendChild(libBox);
+
+        libPre.addEventListener('scroll', function () {
+            libGutter.scrollTop = libPre.scrollTop;
+        });
+
+        function buildLineNumbers(text) {
+            var count = String(text || '').split('\n').length;
+            var nums = [];
+            for (var i = 1; i <= count; i++) nums.push(i);
+            return nums.join('\n') + '\n';
+        }
 
         var isDirty = false;
         function syncHighlight() {
             hlPre.innerHTML = highlightPython(editor.value);
+            mainGutter.textContent = buildLineNumbers(editor.value);
         }
 
         editor.addEventListener('input', function () {
@@ -125,6 +156,7 @@
         editor.addEventListener('scroll', function () {
             hlPre.scrollTop = editor.scrollTop;
             hlPre.scrollLeft = editor.scrollLeft;
+            mainGutter.scrollTop = editor.scrollTop;
         });
 
         copyBtn.addEventListener('click', function () {
@@ -166,11 +198,11 @@
                 isDirty = false;
                 syncHighlight();
             }
-            if (libCode && String(libCode).trim()) {
-                libPre.innerHTML = highlightPython(libCode);
-            } else {
-                libPre.innerHTML = highlightPython('# Nessuna funzione definita o richiamata in main.py');
-            }
+            var effectiveLib = (libCode && String(libCode).trim())
+                ? String(libCode)
+                : '# Nessuna funzione definita o richiamata in main.py';
+            libPre.innerHTML = highlightPython(effectiveLib);
+            libGutter.textContent = buildLineNumbers(effectiveLib);
             if (errors && errors.length > 0) {
                 errorsBox.classList.remove('hidden');
                 errorsBox.innerHTML = errors.map(function (e) {

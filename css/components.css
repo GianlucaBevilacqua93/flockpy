@@ -558,8 +558,52 @@
 .hl-comm { color: #94A3B8; font-style: italic; }
 
 /* Sintassi evidenziata Python (main.py / mylib.py) */
-.fg-py-wrap {
+.fg-py-box {
+    display: flex;
     height: 17rem;
+    border: 2px solid var(--fg-border);
+    border-radius: var(--fg-radius-sm);
+    background: #0F172A;
+    overflow: hidden;
+}
+.fg-py-gutter {
+    flex: 0 0 auto;
+    min-width: 2.5rem;
+    margin: 0;
+    padding: 0.75rem 0.5rem 1.75rem 0.5rem;
+    background: #1E293B;
+    color: #64748B;
+    border-right: 1px solid #334155;
+    font-family: var(--fg-font-mono);
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: right;
+    user-select: none;
+    overflow: hidden;
+    white-space: pre;
+}
+.fg-py-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+}
+.fg-py-wrap .fg-code-hl,
+.fg-py-wrap .fg-code-ta {
+    white-space: pre;
+    word-break: normal;
+    overflow-wrap: normal;
+}
+.fg-py-lib-pre {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    border-radius: 0;
+    font-size: 1rem;
+    white-space: pre;
+    word-break: normal;
+    overflow: auto;
 }
 .py-kw { color: #C084FC; font-weight: 700; }
 .py-bi { color: #38BDF8; }

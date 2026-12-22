@@ -98,7 +98,7 @@
             '      <div class="fg-right-body">',
             '        <div id="tab-main"></div>',
             '        <div id="tab-mylib" class="hidden"></div>',
-            '        <div id="inline-console" style="margin-top:0.75rem;"></div>',
+            '        <div id="inline-console" class="hidden" style="margin-top:0.75rem;"></div>',
             '      </div>',
             '    </aside>',
             '  </div>',

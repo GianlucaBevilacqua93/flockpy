@@ -83,7 +83,11 @@
         'max': { id: 'Max', args: [2], ret: 'Real' },
         'sum': { id: 'Sum', args: [1], ret: 'Real' },
         'bin': { id: 'Bin', args: [1], ret: 'String' },
-        'hex': { id: 'Hex', args: [1], ret: 'String' }
+        'hex': { id: 'Hex', args: [1], ret: 'String' },
+        'list': { id: 'ListFn', args: [0, 1], ret: 'List' },
+        'tuple': { id: 'TupleFn', args: [0, 1], ret: 'Tuple' },
+        'set': { id: 'SetFn', args: [0, 1], ret: 'Set' },
+        'dict': { id: 'DictFn', args: [0], ret: 'Dict' }
     };
 
     function isLetter(ch) {
@@ -201,6 +205,18 @@
                 if (right.error) return right;
                 left = { nodeType: 'Binary', id: t.op.id, left: left, right: right };
             }
+            if (minPrec === 1 && peek() && peek().kind === 'Ident' && peek().value === 'if') {
+                consume();
+                var tCond = parseBinary(1);
+                if (tCond.error) return tCond;
+                if (!peek() || peek().kind !== 'Ident' || peek().value !== 'else') {
+                    return { error: 'Atteso "else" nella espressione condizionale' };
+                }
+                consume();
+                var tFalse = parseBinary(1);
+                if (tFalse.error) return tFalse;
+                left = { nodeType: 'Ternary', trueExpr: left, cond: tCond, falseExpr: tFalse };
+            }
             return left;
         }
 
@@ -272,12 +288,34 @@
                 consume();
                 var listItems = [];
                 if (peek() && peek().kind !== ']') {
-                    while (true) {
+                    var firstListItem = parseBinary(1);
+                    if (firstListItem.error) return firstListItem;
+                    if (peek() && peek().kind === 'Ident' && peek().value === 'for') {
+                        consume(); // 'for'
+                        var lcVar = peek();
+                        if (!lcVar || lcVar.kind !== 'Ident') {
+                            return { error: 'Atteso nome variabile nella list comprehension' };
+                        }
+                        consume();
+                        if (!peek() || peek().kind !== 'Ident' || peek().value !== 'in') {
+                            return { error: 'Atteso "in" nella list comprehension' };
+                        }
+                        consume();
+                        var lcIter = parseBinary(1);
+                        if (lcIter.error) return lcIter;
+                        if (!peek() || peek().kind !== ']') {
+                            return { error: 'Parentesi quadra ] mancante nella list comprehension' };
+                        }
+                        consume();
+                        return { nodeType: 'ListComp', expr: firstListItem, varName: lcVar.value, iter: lcIter };
+                    }
+                    listItems.push(firstListItem);
+                    while (peek() && peek().kind === ',') {
+                        consume();
+                        if (peek() && peek().kind === ']') break;
                         var li = parseBinary(1);
                         if (li.error) return li;
                         listItems.push(li);
-                        if (peek() && peek().kind === ',') consume();
-                        else break;
                     }
                 }
                 if (!peek() || peek().kind !== ']') {
@@ -359,16 +397,30 @@
                 if (next && next.kind === '.') {
                     consume(); // '.'
                     var mTok = peek();
-                    if (mTok && mTok.kind === 'Ident' && peek(1)) {
+                    if (mTok && mTok.kind === 'Ident') {
                         consume();
+                        var mArgs = [];
                         if (peek() && peek().kind === '(') {
                             consume();
-                            if (peek() && peek().kind === ')') consume();
+                            if (peek() && peek().kind !== ')') {
+                                while (true) {
+                                    var mArg = parseBinary(1);
+                                    if (mArg.error) return mArg;
+                                    mArgs.push(mArg);
+                                    if (peek() && peek().kind === ',') consume();
+                                    else break;
+                                }
+                            }
+                            if (!peek() || peek().kind !== ')') {
+                                return { error: 'Parentesi chiusa ) mancante nella chiamata a ' + mTok.value };
+                            }
+                            consume();
                         }
                         var mLow = mTok.value.toLowerCase();
-                        if (mLow === 'lower' || mLow === 'upper') {
+                        if ((mLow === 'lower' || mLow === 'upper') && mArgs.length === 0) {
                             return { nodeType: 'Call', name: mLow, args: [{ nodeType: 'Var', name: t.value, subscript: null }] };
                         }
+                        return { nodeType: 'MethodCall', target: t.value, method: mTok.value, args: mArgs };
                     }
                 }
                 if (next && next.kind === '[') {
@@ -379,7 +431,18 @@
                         return { error: 'Parentesi quadra ] mancante' };
                     }
                     consume();
-                    return { nodeType: 'Var', name: t.value, subscript: idx };
+                    var varNode = { nodeType: 'Var', name: t.value, subscript: idx };
+                    while (peek() && peek().kind === '[') {
+                        consume();
+                        var idx2 = parseBinary(1);
+                        if (idx2.error) return idx2;
+                        if (!peek() || peek().kind !== ']') {
+                            return { error: 'Parentesi quadra ] mancante' };
+                        }
+                        consume();
+                        varNode = { nodeType: 'Index', target: varNode, index: idx2 };
+                    }
+                    return varNode;
                 }
                 // Costanti speciali senza parentesi: pi, π
                 if (t.value.toLowerCase() === 'pi' || t.value === '\u03c0') {
@@ -483,7 +546,7 @@
                             message: FG.Strings.errors.typeMismatch.replace('{detail}', '"' + ast.name + '" non è indicizzabile')
                         });
                     }
-                    if (v.type !== 'Dict') {
+                    if (v.type !== 'Dict' && v.type !== 'None') {
                         var idxT = inferExprType(ast.subscript, scope, program, errors, stmt);
                         if (idxT !== 'None' && idxT !== 'Integer') {
                             errors.push({
@@ -531,6 +594,9 @@
                     if ((lt === 'List' || rt === 'List') && (lt === 'List' || lt === 'None') && (rt === 'List' || rt === 'None')) {
                         return 'List';
                     }
+                    if ((lt === 'Tuple' || rt === 'Tuple') && (lt === 'Tuple' || lt === 'None') && (rt === 'Tuple' || rt === 'None')) {
+                        return 'Tuple';
+                    }
                 }
                 if (ast.id === 'Multiply') {
                     if ((lt === 'String' && isNumericType(rt)) || (isNumericType(lt) && rt === 'String')) {
@@ -552,6 +618,9 @@
                     }
                     if ((lt === 'List' || rt === 'List') && (lt === 'List' || lt === 'None') && (rt === 'List' || rt === 'None')) {
                         return 'List';
+                    }
+                    if ((lt === 'Tuple' || rt === 'Tuple') && (lt === 'Tuple' || lt === 'None') && (rt === 'Tuple' || rt === 'None')) {
+                        return 'Tuple';
                     }
                 }
                 if (ast.id === 'Multiply') {
@@ -580,6 +649,9 @@
                     if ((lt === 'List' || rt === 'List') && (lt === 'List' || lt === 'None') && (rt === 'List' || rt === 'None')) {
                         return 'List';
                     }
+                    if ((lt === 'Tuple' || rt === 'Tuple') && (lt === 'Tuple' || lt === 'None') && (rt === 'Tuple' || rt === 'None')) {
+                        return 'Tuple';
+                    }
                 }
                 if (ast.id === 'Multiply') {
                     if ((lt === 'String' && isNumericType(rt)) || (isNumericType(lt) && rt === 'String')) {
@@ -593,6 +665,37 @@
                     });
                 }
                 return (lt === 'Integer' && rt === 'Integer') ? 'Integer' : 'Real';
+            }
+            case 'Index': {
+                inferExprType(ast.target, scope, program, errors, stmt);
+                var idxT2 = inferExprType(ast.index, scope, program, errors, stmt);
+                if (idxT2 !== 'None' && idxT2 !== 'Integer') {
+                    errors.push({
+                        statement: stmt,
+                        message: FG.Strings.errors.typeMismatch.replace('{detail}', 'Indice lista deve essere Intero')
+                    });
+                }
+                return 'None';
+            }
+            case 'ListComp': {
+                inferExprType(ast.iter, scope, program, errors, stmt);
+                var lcScope = Object.assign({}, scope);
+                lcScope[ast.varName] = { name: ast.varName, type: 'Integer', isArray: false, dynamic: true };
+                inferExprType(ast.expr, lcScope, program, errors, stmt);
+                return 'List';
+            }
+            case 'Ternary': {
+                inferExprType(ast.cond, scope, program, errors, stmt);
+                var tTrue = inferExprType(ast.trueExpr, scope, program, errors, stmt);
+                inferExprType(ast.falseExpr, scope, program, errors, stmt);
+                return tTrue;
+            }
+            case 'MethodCall': {
+                inferExprType({ nodeType: 'Var', name: ast.target, subscript: null }, scope, program, errors, stmt);
+                for (var mi = 0; mi < (ast.args || []).length; mi++) {
+                    inferExprType(ast.args[mi], scope, program, errors, stmt);
+                }
+                return 'None';
             }
             case 'Call': {
                 var low = ast.name.toLowerCase();
@@ -746,10 +849,12 @@
                         var vrList = parseVariableRef(s.variable);
                         if (vrList.error) {
                             errors.push({ statement: s, functionName: fnName, message: FG.Strings.errors.syntaxError.replace('{detail}', vrList.error) });
-                        } else if (vrList.varRef.subscript) {
+                        } else if (vrList.varRef.subscript && s.inputMode === 'list') {
                             errors.push({ statement: s, functionName: fnName, message: 'Input lista richiede il nome della lista senza indice' });
+                        } else if (vrList.varRef.subscript) {
+                            inferExprType(vrList.varRef, scope, program, errors, s);
                         } else if (!scope[vrList.varRef.name]) {
-                            scope[vrList.varRef.name] = { name: vrList.varRef.name, type: 'String', isArray: true, dynamic: true };
+                            scope[vrList.varRef.name] = { name: vrList.varRef.name, type: s.varType || 'String', isArray: true, dynamic: true };
                         }
                         if (s.inputMode === 'list') {
                             var cntRes = parseExpression(s.countExpr);
@@ -773,7 +878,7 @@
                             if (vrIn.error) {
                                 errors.push({ statement: s, functionName: fnName, message: FG.Strings.errors.syntaxError.replace('{detail}', vrIn.error) });
                             } else if (!vrIn.varRef.subscript && !scope[vrIn.varRef.name]) {
-                                scope[vrIn.varRef.name] = { name: vrIn.varRef.name, type: 'String', isArray: false, dynamic: true };
+                                scope[vrIn.varRef.name] = { name: vrIn.varRef.name, type: s.varType || 'String', isArray: false, dynamic: true };
                             } else {
                                 inferExprType(vrIn.varRef, scope, program, errors, s);
                             }
@@ -864,7 +969,7 @@
                 }
                 case 'Call': {
                     var exCall = parseExpression(s.expression);
-                    if (exCall.error || !exCall.ast || exCall.ast.nodeType !== 'Call') {
+                    if (exCall.error || !exCall.ast || (exCall.ast.nodeType !== 'Call' && exCall.ast.nodeType !== 'MethodCall')) {
                         errors.push({ statement: s, functionName: fnName, message: FG.Strings.errors.syntaxError.replace('{detail}', exCall.error || 'Chiamata non valida') });
                     } else {
                         inferExprType(exCall.ast, scope, program, errors, s);

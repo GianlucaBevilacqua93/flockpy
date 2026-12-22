@@ -176,6 +176,15 @@
             out += ch;
             i++;
         }
+        out = out.replace(
+            /\b([A-Za-z_]\w*(?:\[[^\]]+\])?)\s+(not\s+in|in)\s+\(([^()]+)\)/g,
+            function (_, lhsV, opIn, tupleInner) {
+                var items = tupleInner.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+                if (items.length === 0) return lhsV + ' ' + opIn + ' (' + tupleInner + ')';
+                var joined = items.map(function (it) { return lhsV + ' = ' + it; }).join(' or ');
+                return /^not\b/.test(opIn) ? ('not (' + joined + ')') : ('(' + joined + ')');
+            }
+        );
         return out;
     }
 
@@ -610,12 +619,13 @@
                 continue;
             }
 
-            // Lista da input: X = list(map(int, input().strip().split()))
-            var listInMatch = /^([A-Za-z_]\w*)\s*=\s*list\s*\(\s*map\s*\(\s*(int|float|str)\s*,\s*input\s*\(\s*\).*$/.exec(code);
+            // Lista da input: X = list(map(int, input().strip().split())) o B[j] = list(map(...))
+            var listInMatch = /^([A-Za-z_]\w*(?:\[[^\]]+\])?)\s*=\s*list\s*\(\s*map\s*\(\s*(int|float|str)\s*,\s*input\s*\(\s*\).*$/.exec(code);
             if (listInMatch) {
                 var lType = listInMatch[2] === 'float' ? 'Real' : (listInMatch[2] === 'str' ? 'String' : 'Integer');
                 var hasSplitStrip = /\.strip\s*\(\s*\)/.test(code);
-                ensureDeclared(listInMatch[1], lType, true, '100', stmts, scope);
+                var lBase = listInMatch[1].replace(/\[.*$/, '').trim();
+                ensureDeclared(lBase, lType, true, '100', stmts, scope);
                 stmts.push(M.createStatement('Input', {
                     variable: listInMatch[1],
                     inputMode: 'split_list',
@@ -659,6 +669,69 @@
                     i++;
                     continue;
                 }
+            }
+
+            // List comprehension 2D: B = [[expr for j in range(C)] for i in range(R)] -> lista=[] + cicli For + append
+            var lc2dM = /^([A-Za-z_]\w*)\s*=\s*\[\s*\[\s*(.+?)\s+for\s+([A-Za-z_]\w*)\s+in\s+range\s*\(([^)]+)\)\s*\]\s+for\s+([A-Za-z_]\w*)\s+in\s+range\s*\(([^)]+)\)\s*\]\s*$/.exec(code);
+            if (lc2dM) {
+                var arr2dName = lc2dM[1].trim();
+                var innerExpr2d = pyExprToFg(lc2dM[2]);
+                var innerVar2d = lc2dM[3].trim();
+                var innerEnd2d = '(' + pyExprToFg(lc2dM[4].trim()) + ') - 1';
+                var outerVar2d = lc2dM[5].trim();
+                var outerEnd2d = '(' + pyExprToFg(lc2dM[6].trim()) + ') - 1';
+                var rowTmp = '_riga_' + arr2dName;
+                if (innerVar2d === '_') innerVar2d = '_j';
+                if (outerVar2d === '_') outerVar2d = '_i';
+                ensureDeclared(arr2dName, 'List', true, '100', stmts, scope);
+                stmts.push(M.createStatement('Assign', { variable: arr2dName, expression: '[]' }));
+                stmts.push(M.createStatement('For', {
+                    variable: outerVar2d,
+                    start: '0',
+                    end: outerEnd2d,
+                    direction: 'inc',
+                    step: '1',
+                    body: [
+                        M.createStatement('Assign', { variable: rowTmp, expression: '[]' }),
+                        M.createStatement('For', {
+                            variable: innerVar2d,
+                            start: '0',
+                            end: innerEnd2d,
+                            direction: 'inc',
+                            step: '1',
+                            body: [
+                                M.createStatement('Call', { expression: rowTmp + '.append(' + innerExpr2d + ')' })
+                            ]
+                        }),
+                        M.createStatement('Call', { expression: arr2dName + '.append(' + rowTmp + ')' })
+                    ]
+                }));
+                i++;
+                continue;
+            }
+
+            // List comprehension 1D: A = [expr for i in range(N)] -> lista=[] + ciclo For + append
+            var lc1dM = /^([A-Za-z_]\w*)\s*=\s*\[\s*(.+?)\s+for\s+([A-Za-z_]\w*)\s+in\s+range\s*\(([^)]+)\)\s*\]\s*$/.exec(code);
+            if (lc1dM) {
+                var arr1dName = lc1dM[1].trim();
+                var expr1d = pyExprToFg(lc1dM[2]);
+                var var1d = lc1dM[3].trim();
+                var end1d = '(' + pyExprToFg(lc1dM[4].trim()) + ') - 1';
+                if (var1d === '_') var1d = '_i';
+                ensureDeclared(arr1dName, 'List', true, '100', stmts, scope);
+                stmts.push(M.createStatement('Assign', { variable: arr1dName, expression: '[]' }));
+                stmts.push(M.createStatement('For', {
+                    variable: var1d,
+                    start: '0',
+                    end: end1d,
+                    direction: 'inc',
+                    step: '1',
+                    body: [
+                        M.createStatement('Call', { expression: arr1dName + '.append(' + expr1d + ')' })
+                    ]
+                }));
+                i++;
+                continue;
             }
 
             // Assegnazione semplice: var = expr

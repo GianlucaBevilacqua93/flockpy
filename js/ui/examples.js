@@ -155,12 +155,12 @@
                     ]
                 })
             ]),
-            make('12. Bot Telegram di test (@bevilacqua_2627_1_bot)', 'Connettività', [
+            make('12. Bot Telegram (rilevamento automatico chat_id)', 'Connettività', [
                 M.createStatement('Comment', {
-                    text: 'Cerca su Telegram @bevilacqua_2627_1_bot e premi Avvia (/start): il chat_id viene rilevato automaticamente'
+                    text: 'Inserisci il tuo Bot Token qui o in Strumenti -> Collega Telegram, poi premi /start sul bot: il chat_id viene rilevato automaticamente'
                 }),
                 M.createStatement('TelegramConnect', {
-                    botToken: '9235888714:AAGscYUak7m7qirw7nRchxJjJUPVz0orYCY',
+                    botToken: 'INSERISCI_BOT_TOKEN',
                     chatId: 'AUTO',
                     channelId: ''
                 }),

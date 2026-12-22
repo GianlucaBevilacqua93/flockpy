@@ -115,12 +115,20 @@
 
         var activeWebField = null;
 
+        function showConsole() {
+            if (container && container.classList) {
+                container.classList.remove('hidden');
+            }
+        }
+
         function appendOutput(text) {
+            showConsole();
             consoleOut.textContent += String(text == null ? '' : text);
             consoleOut.scrollTop = consoleOut.scrollHeight;
         }
 
         function clear() {
+            showConsole();
             consoleOut.textContent = '';
             inputRow.classList.add('hidden');
             inputHandler = null;
@@ -132,6 +140,7 @@
         }
 
         function requestInput(promptLabel, onValue) {
+            showConsole();
             var m = /^Web \(([^)]+)\)/.exec(String(promptLabel || ''));
             if (m) {
                 var field = m[1];

@@ -110,6 +110,32 @@
                 });
                 return { text: '{' + dEntries.join(', ') + '}', prec: 100, type: 'Dict' };
             }
+            case 'ListComp': {
+                var lcCtx = { vars: Object.assign({}, ctx.vars), funcs: ctx.funcs };
+                lcCtx.vars[ast.varName] = { name: mapVarName(ast.varName), type: 'Integer' };
+                return {
+                    text: '[' + genAst(ast.expr, lcCtx).text + ' for ' + mapVarName(ast.varName) + ' in ' + genAst(ast.iter, ctx).text + ']',
+                    prec: 100,
+                    type: 'List'
+                };
+            }
+            case 'Index': {
+                return {
+                    text: genAst(ast.target, ctx).text + '[' + genAst(ast.index, ctx).text + ']',
+                    prec: 100,
+                    type: 'None'
+                };
+            }
+            case 'Ternary': {
+                var tT = genAst(ast.trueExpr, ctx);
+                var tC = genAst(ast.cond, ctx);
+                var tF = genAst(ast.falseExpr, ctx);
+                return {
+                    text: tT.text + ' if ' + tC.text + ' else ' + tF.text,
+                    prec: 5,
+                    type: tT.type
+                };
+            }
             case 'Literal':
                 if (ast.baseType === 'String') {
                     return { text: escapePyString(ast.value), prec: 100, type: 'String' };
@@ -122,6 +148,10 @@
                 }
                 return { text: String(ast.value), prec: 100, type: ast.baseType };
 
+            case 'MethodCall': {
+                var mArgsPy = (ast.args || []).map(function (a) { return genAst(a, ctx).text; }).join(', ');
+                return { text: mapVarName(ast.target) + '.' + ast.method + '(' + mArgsPy + ')', prec: 100, type: 'None' };
+            }
             case 'Var': {
                 var v = ctx.vars[ast.name];
                 var pyName = v ? v.name : mapVarName(ast.name);
@@ -916,7 +946,8 @@
             addLine(libLines, 'None', null, 0, '_tg_cfg = _tg_load_cfg()');
             addLine(libLines, 'None', null, 0, '_tg_conn = {"token": _tg_cfg["token"], "chat_id": _tg_cfg["chat_id"], "channel_id": "", "offset": 0}');
             addLine(libLines, 'None', null, 0, 'def _tg_connect(token, chat_id="", channel_id=""):');
-            addLine(libLines, 'None', null, 1, 'if str(token).strip(): _tg_conn["token"] = str(token).strip()');
+            addLine(libLines, 'None', null, 1, '_tok = str(token).strip()');
+            addLine(libLines, 'None', null, 1, 'if _tok and _tok.upper() != "INSERISCI_BOT_TOKEN": _tg_conn["token"] = _tok');
             addLine(libLines, 'None', null, 1, '_cid = str(chat_id).strip()');
             addLine(libLines, 'None', null, 1, '_tg_conn["chat_id"] = "" if _cid.upper() in ("", "AUTO", "INSERISCI_CHAT_ID") else _cid');
             addLine(libLines, 'None', null, 1, 'if str(channel_id).strip(): _tg_conn["channel_id"] = str(channel_id).strip()');

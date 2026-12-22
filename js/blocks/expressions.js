@@ -182,6 +182,37 @@
             }
         };
 
+        B.Blocks['fg_expr_index'] = {
+            init: function () {
+                this.appendValueInput('TARGET');
+                this.appendValueInput('INDEX')
+                    .appendField('[');
+                this.appendDummyInput()
+                    .appendField(']');
+                this.setInputsInline(true);
+                this.setOutput(true, null);
+                this.setColour(COLOUR_VARIABLES);
+                this.setTooltip('Accesso a lista/array n-dimensionale (es. matrice[j][i])');
+            }
+        };
+
+        B.Blocks['fg_expr_list_comp'] = {
+            init: function () {
+                this.appendValueInput('EXPR')
+                    .appendField('[');
+                this.appendValueInput('ITER')
+                    .appendField('per')
+                    .appendField(new B.FieldTextInput('i'), 'VAR')
+                    .appendField('in');
+                this.appendDummyInput()
+                    .appendField(']');
+                this.setInputsInline(true);
+                this.setOutput(true, null);
+                this.setColour(COLOUR_VARIABLES);
+                this.setTooltip('Lista o matrice generata con ciclo (list comprehension)');
+            }
+        };
+
         B.Blocks['fg_expr_arith'] = {
             init: function () {
                 this.appendValueInput('A');
@@ -217,11 +248,11 @@
             init: function () {
                 this.appendValueInput('A');
                 this.appendValueInput('B')
-                    .appendField('unisci (&)');
+                    .appendField('unisci con');
                 this.setInputsInline(true);
                 this.setOutput(true, null);
                 this.setColour(COLOUR_OPERATORS);
-                this.setTooltip('Concatena testi o valori (&)');
+                this.setTooltip('Concatena testi o valori');
             }
         };
 
@@ -249,13 +280,27 @@
                 this.appendValueInput('A').setCheck('Boolean');
                 this.appendValueInput('B').setCheck('Boolean')
                     .appendField(new B.FieldDropdown([
-                        ['e (and)', 'and'],
-                        ['o (or)', 'or']
+                        ['E', 'and'],
+                        ['OPPURE', 'or']
                     ]), 'OP');
                 this.setInputsInline(true);
                 this.setOutput(true, 'Boolean');
                 this.setColour(COLOUR_OPERATORS);
-                this.setTooltip('Operatore logico and / or');
+                this.setTooltip('Operatore logico E (and) / OPPURE (or)');
+            }
+        };
+
+        B.Blocks['fg_expr_ternary'] = {
+            init: function () {
+                this.appendValueInput('TRUE_EXPR');
+                this.appendValueInput('COND')
+                    .appendField('se');
+                this.appendValueInput('FALSE_EXPR')
+                    .appendField('altrimenti');
+                this.setInputsInline(true);
+                this.setOutput(true, null);
+                this.setColour(COLOUR_OPERATORS);
+                this.setTooltip('Espressione condizionale (A se cond altrimenti B)');
             }
         };
 
@@ -343,17 +388,6 @@
                 this.setOutput(true, null);
                 this.setColour(COLOUR_FUNCTIONS);
                 this.setTooltip('Arrotonda e formatta un numero decimale a N cifre dopo la virgola (in print usa :.Nf)');
-            }
-        };
-
-        B.Blocks['fg_expr_raw'] = {
-            init: function () {
-                this.appendDummyInput()
-                    .appendField('expr:')
-                    .appendField(new B.FieldTextInput(''), 'RAW');
-                this.setOutput(true, null);
-                this.setColour('#455A64');
-                this.setTooltip('Espressione libera');
             }
         };
 
@@ -458,6 +492,35 @@
                     };
                 }
                 return { type: 'fg_expr_var', fields: { VAR: ast.name } };
+            case 'Index': {
+                return {
+                    type: 'fg_expr_index',
+                    inputs: {
+                        TARGET: { block: astToBlockState(ast.target) },
+                        INDEX: { block: astToBlockState(ast.index) }
+                    }
+                };
+            }
+            case 'ListComp': {
+                return {
+                    type: 'fg_expr_list_comp',
+                    fields: { VAR: ast.varName },
+                    inputs: {
+                        EXPR: { block: astToBlockState(ast.expr) },
+                        ITER: { block: astToBlockState(ast.iter) }
+                    }
+                };
+            }
+            case 'Ternary': {
+                return {
+                    type: 'fg_expr_ternary',
+                    inputs: {
+                        TRUE_EXPR: { block: astToBlockState(ast.trueExpr) },
+                        COND: { block: astToBlockState(ast.cond) },
+                        FALSE_EXPR: { block: astToBlockState(ast.falseExpr) }
+                    }
+                };
+            }
             case 'Unary':
                 if (ast.id === 'Negative') {
                     return {
@@ -489,6 +552,19 @@
                     return obj;
                 }
                 break;
+            }
+            case 'MethodCall': {
+                var mArgs = ast.args || [];
+                var mBlk = {
+                    type: 'fg_expr_call',
+                    extraState: { argCount: mArgs.length },
+                    fields: { NAME: ast.target + '.' + ast.method },
+                    inputs: {}
+                };
+                for (var mi = 0; mi < mArgs.length; mi++) {
+                    mBlk.inputs['ARG' + mi] = { block: astToBlockState(mArgs[mi]) };
+                }
+                return mBlk;
             }
             case 'Call': {
                 var args = ast.args || [];
@@ -555,10 +631,7 @@
                 if (st) return st;
             }
         }
-        return {
-            type: 'fg_expr_raw',
-            fields: { RAW: str }
-        };
+        return null;
     }
 
     function getInputBlock(blockState, inputName) {
@@ -672,6 +745,23 @@
             }
             case 'fg_expr_raw':
                 return { text: String(fields.RAW == null ? '' : fields.RAW), prec: 0 };
+            case 'fg_expr_index': {
+                var tgtInf = blockExprInfo(getInputBlock(blockState, 'TARGET'));
+                var idxInf = blockExprInfo(getInputBlock(blockState, 'INDEX'));
+                return { text: (tgtInf.text || 'a') + '[' + (idxInf.text || '0') + ']', prec: 10 };
+            }
+            case 'fg_expr_list_comp': {
+                var lcExprInf = blockExprInfo(getInputBlock(blockState, 'EXPR'));
+                var lcIterInf = blockExprInfo(getInputBlock(blockState, 'ITER'));
+                var lcVarName = String(fields.VAR || 'i').trim() || 'i';
+                return { text: '[' + (lcExprInf.text || '0') + ' for ' + lcVarName + ' in ' + (lcIterInf.text || 'range(0)') + ']', prec: 10 };
+            }
+            case 'fg_expr_ternary': {
+                var tInf = blockExprInfo(getInputBlock(blockState, 'TRUE_EXPR'));
+                var cInf = blockExprInfo(getInputBlock(blockState, 'COND'));
+                var fInf = blockExprInfo(getInputBlock(blockState, 'FALSE_EXPR'));
+                return { text: (tInf.text || '0') + ' if ' + (cInf.text || 'true') + ' else ' + (fInf.text || '0'), prec: 1 };
+            }
             default:
                 return { text: '', prec: 0 };
         }
