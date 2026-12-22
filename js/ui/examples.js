@@ -14,15 +14,13 @@
 
         return [
             make('1. Somma di due numeri', 'Base', [
-                M.createStatement('Declare', { name: 'a, b, s', varType: 'Integer' }),
-                M.createStatement('Input', { variable: 'a' }),
-                M.createStatement('Input', { variable: 'b' }),
+                M.createStatement('Input', { variable: 'a', varType: 'Integer' }),
+                M.createStatement('Input', { variable: 'b', varType: 'Integer' }),
                 M.createStatement('Assign', { variable: 's', expression: 'a + b' }),
                 M.createStatement('Output', { expression: 's', newline: true })
             ]),
             make('2. Pari o dispari', 'Controllo', [
-                M.createStatement('Declare', { name: 'n', varType: 'Integer' }),
-                M.createStatement('Input', { variable: 'n' }),
+                M.createStatement('Input', { variable: 'n', varType: 'Integer' }),
                 M.createStatement('If', {
                     expression: 'n % 2 = 0',
                     trueBlock: [M.createStatement('Output', { expression: '"Pari"', newline: true })],
@@ -30,15 +28,13 @@
                 })
             ]),
             make('3. Tabellina del 7', 'Cicli', [
-                M.createStatement('Declare', { name: 'i', varType: 'Integer' }),
                 M.createStatement('For', {
                     variable: 'i', start: '1', end: '10', direction: 'inc', step: '1',
                     body: [M.createStatement('Output', { expression: '7 * i', newline: true })]
                 })
             ]),
             make('4. Fattoriale di N', 'Cicli', [
-                M.createStatement('Declare', { name: 'n, i, f', varType: 'Integer' }),
-                M.createStatement('Input', { variable: 'n' }),
+                M.createStatement('Input', { variable: 'n', varType: 'Integer' }),
                 M.createStatement('Assign', { variable: 'f', expression: '1' }),
                 M.createStatement('For', {
                     variable: 'i', start: '1', end: 'n', direction: 'inc', step: '1',
@@ -47,10 +43,9 @@
                 M.createStatement('Output', { expression: 'f', newline: true })
             ]),
             make('5. Massimo tra tre numeri', 'Controllo', [
-                M.createStatement('Declare', { name: 'a, b, c, m', varType: 'Integer' }),
-                M.createStatement('Input', { variable: 'a' }),
-                M.createStatement('Input', { variable: 'b' }),
-                M.createStatement('Input', { variable: 'c' }),
+                M.createStatement('Input', { variable: 'a', varType: 'Integer' }),
+                M.createStatement('Input', { variable: 'b', varType: 'Integer' }),
+                M.createStatement('Input', { variable: 'c', varType: 'Integer' }),
                 M.createStatement('Assign', { variable: 'm', expression: 'a' }),
                 M.createStatement('If', {
                     expression: 'b > m',
@@ -65,23 +60,19 @@
                 M.createStatement('Output', { expression: 'm', newline: true })
             ]),
             make('6. Media di N voti', 'Cicli', [
-                M.createStatement('Declare', { name: 'n, i', varType: 'Integer' }),
-                M.createStatement('Declare', { name: 'voto, somma', varType: 'Real' }),
-                M.createStatement('Input', { variable: 'n' }),
+                M.createStatement('Input', { variable: 'n', varType: 'Integer' }),
                 M.createStatement('Assign', { variable: 'somma', expression: '0' }),
                 M.createStatement('For', {
                     variable: 'i', start: '1', end: 'n', direction: 'inc', step: '1',
                     body: [
-                        M.createStatement('Input', { variable: 'voto' }),
+                        M.createStatement('Input', { variable: 'voto', varType: 'Real' }),
                         M.createStatement('Assign', { variable: 'somma', expression: 'somma + voto' })
                     ]
                 }),
                 M.createStatement('Output', { expression: 'somma / n', newline: true })
             ]),
             make('7. Verifica numero primo', 'Cicli', [
-                M.createStatement('Declare', { name: 'n, d', varType: 'Integer' }),
-                M.createStatement('Declare', { name: 'primo', varType: 'Boolean' }),
-                M.createStatement('Input', { variable: 'n' }),
+                M.createStatement('Input', { variable: 'n', varType: 'Integer' }),
                 M.createStatement('Assign', { variable: 'primo', expression: 'n > 1' }),
                 M.createStatement('Assign', { variable: 'd', expression: '2' }),
                 M.createStatement('While', {
@@ -98,8 +89,7 @@
                 M.createStatement('Output', { expression: 'primo', newline: true })
             ]),
             make('8. Sequenza di Fibonacci', 'Cicli', [
-                M.createStatement('Declare', { name: 'n, i, a, b, c', varType: 'Integer' }),
-                M.createStatement('Input', { variable: 'n' }),
+                M.createStatement('Input', { variable: 'n', varType: 'Integer' }),
                 M.createStatement('Assign', { variable: 'a', expression: '0' }),
                 M.createStatement('Assign', { variable: 'b', expression: '1' }),
                 M.createStatement('For', {
@@ -113,12 +103,7 @@
                 })
             ]),
             make('9. Ordinamento lista (Bubble)', 'Liste', [
-                M.createStatement('Declare', { name: 'a', varType: 'Integer', isArray: true, size: '4' }),
-                M.createStatement('Declare', { name: 'i, j, tmp', varType: 'Integer' }),
-                M.createStatement('Assign', { variable: 'a[0]', expression: '40' }),
-                M.createStatement('Assign', { variable: 'a[1]', expression: '10' }),
-                M.createStatement('Assign', { variable: 'a[2]', expression: '30' }),
-                M.createStatement('Assign', { variable: 'a[3]', expression: '20' }),
+                M.createStatement('Assign', { variable: 'a', expression: '[40, 10, 30, 20]' }),
                 M.createStatement('For', {
                     variable: 'i', start: '0', end: '2', direction: 'inc', step: '1',
                     body: [
@@ -144,10 +129,6 @@
                 })
             ]),
             make('10. Liste annidate, Dizionari, Insiemi e Tuple', 'Strutture dati', [
-                M.createStatement('Declare', { name: 'matrice', varType: 'List' }),
-                M.createStatement('Declare', { name: 'voti', varType: 'Dict' }),
-                M.createStatement('Declare', { name: 'unici', varType: 'Set' }),
-                M.createStatement('Declare', { name: 'punto', varType: 'Tuple' }),
                 M.createStatement('Assign', { variable: 'matrice', expression: '[[1, 2], [3, 4]]' }),
                 M.createStatement('Assign', { variable: 'voti', expression: '{"Anna": 9, "Luca": 8}' }),
                 M.createStatement('Assign', { variable: 'unici', expression: '{1, 2, 3}' }),

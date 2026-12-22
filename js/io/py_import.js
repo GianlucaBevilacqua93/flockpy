@@ -229,18 +229,10 @@
         if (scope[clean]) {
             if (scope[clean].type === 'None' && varType && varType !== 'None') {
                 scope[clean].type = varType;
-                if (scope[clean].declStmt) scope[clean].declStmt.varType = varType;
             }
             return;
         }
-        var declStmt = FG.Model.createStatement('Declare', {
-            name: clean,
-            varType: varType || 'Integer',
-            isArray: !!isArray,
-            size: isArray ? (size || '100') : ''
-        });
-        scope[clean] = { type: varType || 'Integer', isArray: !!isArray, declStmt: declStmt };
-        block.push(declStmt);
+        scope[clean] = { type: varType || 'Integer', isArray: !!isArray };
     }
 
     function parseBlockLines(lines, startIdx, baseIndent, scope, functionsList) {
@@ -553,7 +545,8 @@
                 });
                 stmts.push(M.createStatement('Input', {
                     variable: varsList.join(', '),
-                    strip: hasMapStrip
+                    strip: hasMapStrip,
+                    varType: mType
                 }));
                 i++;
                 continue;
@@ -566,7 +559,7 @@
                 var inType = inMatch[2] === 'float' ? 'Real' : (inMatch[2] === 'int' ? 'Integer' : 'String');
                 var hasInStrip = /\.strip\s*\(\s*\)/.test(code);
                 if (!vTarget.includes('[')) ensureDeclared(vTarget, inType, false, '', stmts, scope);
-                stmts.push(M.createStatement('Input', { variable: vTarget, strip: hasInStrip }));
+                stmts.push(M.createStatement('Input', { variable: vTarget, strip: hasInStrip, varType: inType }));
                 i++;
                 continue;
             }
@@ -583,7 +576,8 @@
                     variable: lName,
                     inputMode: 'list',
                     countExpr: lCompSize,
-                    strip: lCompStrip
+                    strip: lCompStrip,
+                    varType: lCompType
                 }));
                 i++;
                 continue;
@@ -625,7 +619,8 @@
                 stmts.push(M.createStatement('Input', {
                     variable: listInMatch[1],
                     inputMode: 'split_list',
-                    strip: hasSplitStrip
+                    strip: hasSplitStrip,
+                    varType: lType
                 }));
                 i++;
                 continue;

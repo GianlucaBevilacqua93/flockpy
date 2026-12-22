@@ -537,7 +537,7 @@
                         var slName = slRef.varRef.name;
                         var slTarget = scope[slName];
                         if (!slTarget) {
-                            scope[slName] = { type: 'Integer', isArray: true, value: [] };
+                            scope[slName] = { type: s.varType || 'Integer', isArray: true, value: [] };
                             slTarget = scope[slName];
                         }
                         if (this.cb.onInputPrompt) this.cb.onInputPrompt(slName + ' (lista)');
@@ -553,7 +553,7 @@
                         var listName = listRef.varRef.name;
                         var listTarget = scope[listName];
                         if (!listTarget) {
-                            scope[listName] = { type: 'String', isArray: true, value: [] };
+                            scope[listName] = { type: s.varType || 'String', isArray: true, value: [] };
                             listTarget = scope[listName];
                         }
                         var cntVal = Math.max(0, Math.trunc(await this._evalExpr(s.countExpr, scope, depth)));
@@ -581,7 +581,7 @@
                             if (mRef.error) throw new Error(mRef.error);
                             var mTarget = scope[mRef.varRef.name];
                             if (!mTarget) {
-                                scope[mRef.varRef.name] = { type: 'String', isArray: false, value: '' };
+                                scope[mRef.varRef.name] = { type: s.varType || 'String', isArray: false, value: '' };
                                 mTarget = scope[mRef.varRef.name];
                             }
                             var mVal = parseInputToken(tokens[mi], mTarget.type);
@@ -599,8 +599,8 @@
                     if (inRef.error) throw new Error(inRef.error);
                     var inTarget = scope[inRef.varRef.name];
                     if (!inTarget) {
-                        // Auto-crea variabile come Stringa (Python: input() restituisce stringa)
-                        scope[inRef.varRef.name] = { type: 'String', isArray: false, value: '' };
+                        // Auto-crea variabile (con eventuale tipo da Input o Stringa)
+                        scope[inRef.varRef.name] = { type: s.varType || 'String', isArray: false, value: '' };
                         inTarget = scope[inRef.varRef.name];
                     }
                     if (this.cb.onInputPrompt) this.cb.onInputPrompt(s.variable);

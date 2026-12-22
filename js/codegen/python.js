@@ -577,7 +577,7 @@
                         var vRefSL = FG.Expr.parseVariableRef(s.variable);
                         var vKeySL = vRefSL.varRef ? vRefSL.varRef.name : s.variable.trim();
                         var vInfoSL = ctx.vars[vKeySL];
-                        var vTypeSL = vInfoSL ? vInfoSL.type : 'Integer';
+                        var vTypeSL = s.varType || (vInfoSL ? vInfoSL.type : 'Integer');
                         var vPySL = genExprText(s.variable, ctx).text;
                         var splitCallSL = s.strip ? 'input().strip().split()' : 'input().split()';
                         var fnCastSL = vTypeSL === 'Real' ? 'float' : (vTypeSL === 'String' ? 'str' : 'int');
@@ -588,7 +588,7 @@
                         var vRefL = FG.Expr.parseVariableRef(s.variable);
                         var vKeyL = vRefL.varRef ? vRefL.varRef.name : s.variable.trim();
                         var vInfoL = ctx.vars[vKeyL];
-                        var vTypeL = vInfoL ? vInfoL.type : 'String';
+                        var vTypeL = s.varType || (vInfoL ? vInfoL.type : 'String');
                         var vPyL = genExprText(s.variable, ctx).text;
                         var countPy = genExprText(s.countExpr, ctx).text;
                         var itemExpr = inCall;
@@ -606,7 +606,7 @@
                             var info = ctx.vars[key];
                             return {
                                 py: genExprText(vp, ctx).text,
-                                type: info ? info.type : 'String'
+                                type: s.varType || (info ? info.type : 'String')
                             };
                         });
                         var firstType = partInfos[0].type;
@@ -635,7 +635,7 @@
                     var vRef = FG.Expr.parseVariableRef(s.variable);
                     var vKey = vRef.varRef ? vRef.varRef.name : s.variable.trim();
                     var vInfo = ctx.vars[vKey];
-                    var vType = vInfo ? vInfo.type : 'String';
+                    var vType = s.varType || (vInfo ? vInfo.type : 'String');
                     var vPy = genExprText(s.variable, ctx).text;
                     var rhs = inCall;
                     if (vType === 'Integer') rhs = 'int(' + inCall + ')';

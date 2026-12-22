@@ -62,11 +62,13 @@
 
         switch (stmt.type) {
             case 'Declare':
-                block.fields.NAME = stmt.name || '';
-                block.fields.VAR_TYPE = stmt.varType || 'Integer';
-                block.extraState.isArray = !!stmt.isArray;
-                block.extraState.size = stmt.size || '';
-                break;
+                if (stmt.isArray && stmt.name) {
+                    block.type = 'fg_assign';
+                    block.fields.VAR = stmt.name;
+                    block.inputs.EXPR = exprToInput('[0] * (' + (stmt.size || '10') + ')');
+                    break;
+                }
+                return null;
             case 'Assign':
                 block.fields.VAR = stmt.variable || '';
                 if (stmt.expression) block.inputs.EXPR = exprToInput(stmt.expression);
@@ -77,6 +79,7 @@
                 block.extraState.strip = !!stmt.strip;
                 block.extraState.inputMode = stmt.inputMode || 'single';
                 block.extraState.countExpr = stmt.countExpr || '';
+                if (stmt.varType) block.extraState.varType = stmt.varType;
                 break;
             case 'Output':
                 if (stmt.expression) block.inputs.EXPR = exprToInput(stmt.expression);
@@ -212,6 +215,7 @@
         var prev = null;
         for (var i = 0; i < stmts.length; i++) {
             var blk = statementToBlock(stmts[i]);
+            if (!blk) continue;
             if (!head) {
                 head = blk;
             } else {
@@ -240,12 +244,6 @@
         if (block.id) props.uid = block.id;
 
         switch (type) {
-            case 'Declare':
-                props.name = f.NAME || '';
-                props.varType = f.VAR_TYPE || 'Integer';
-                props.isArray = !!ex.isArray;
-                props.size = ex.size || '';
-                break;
             case 'Assign':
                 props.variable = f.VAR || '';
                 props.expression = inputToExpr(block, 'EXPR');
@@ -255,6 +253,7 @@
                 props.strip = !!ex.strip;
                 props.inputMode = f.INPUT_MODE || ex.inputMode || 'single';
                 props.countExpr = ex.countExpr || '';
+                if (ex.varType) props.varType = ex.varType;
                 break;
             case 'Output':
                 props.expression = inputToExpr(block, 'EXPR');

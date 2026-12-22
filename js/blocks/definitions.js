@@ -79,22 +79,6 @@
             }
         }, { paramsRaw: [] });
 
-        // Declare
-        B.Blocks['fg_declare'] = attachExtraStateSupport({
-            init: function () {
-                var types = Sc.VAR_TYPES.map(function (t) { return [t[1], t[0]]; });
-                this.appendDummyInput()
-                    .appendField('crea')
-                    .appendField(new B.FieldTextInput('x'), 'NAME')
-                    .appendField('di tipo')
-                    .appendField(new B.FieldDropdown(types), 'VAR_TYPE');
-                this.setPreviousStatement(true, null);
-                this.setNextStatement(true, null);
-                this.setColour(CATEGORY_COLOURS.variables);
-                this.setTooltip('Dichiara una o più variabili separate da virgola (es. x, y, z) o una collezione');
-            }
-        }, { isArray: false, size: '' });
-
         // Assign (testo libero + versione menu a tendina)
         B.Blocks['fg_assign'] = attachExtraStateSupport({
             init: function () {
