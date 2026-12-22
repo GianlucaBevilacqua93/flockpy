@@ -857,7 +857,7 @@
                             scope[vrList.varRef.name] = { name: vrList.varRef.name, type: s.varType || 'String', isArray: true, dynamic: true };
                         }
                         if (s.inputMode === 'list') {
-                            var cntRes = parseExpression(s.countExpr);
+                            var cntRes = parseExpression(s.countExpr || '3');
                             if (cntRes.error) {
                                 errors.push({ statement: s, functionName: fnName, message: FG.Strings.errors.syntaxError.replace('{detail}', cntRes.error) });
                             } else {

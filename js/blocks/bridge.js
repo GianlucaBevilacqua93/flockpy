@@ -87,7 +87,10 @@
                 block.fields.INPUT_MODE = stmt.inputMode || 'single';
                 block.extraState.strip = !!stmt.strip;
                 block.extraState.inputMode = stmt.inputMode || 'single';
-                block.extraState.countExpr = stmt.countExpr || '';
+                block.extraState.countExpr = stmt.countExpr || (stmt.inputMode === 'list' ? '3' : '');
+                if (stmt.inputMode === 'list') {
+                    block.inputs.COUNT = exprToInput(stmt.countExpr || '3');
+                }
                 if (stmt.varType) block.extraState.varType = stmt.varType;
                 break;
             case 'Output':
@@ -313,7 +316,9 @@
                 props.variable = f.VAR || '';
                 props.strip = !!ex.strip;
                 props.inputMode = f.INPUT_MODE || ex.inputMode || 'single';
-                props.countExpr = ex.countExpr || '';
+                props.countExpr = props.inputMode === 'list'
+                    ? (inputToExpr(block, 'COUNT') || ex.countExpr || '3')
+                    : (ex.countExpr || '');
                 if (ex.varType) props.varType = ex.varType;
                 break;
             case 'Output':

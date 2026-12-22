@@ -23,6 +23,7 @@
         };
         def.loadExtraState = function (state) {
             this.fgExtra_ = Object.assign({}, defaultExtra || {}, state || {});
+            if (this.onExtraStateLoaded_) this.onExtraStateLoaded_(this.fgExtra_);
         };
         return def;
     }
@@ -110,40 +111,61 @@
         }, {});
 
         // Input (testo libero + versione menu a tendina)
+        function initInputBlock(blk, varField) {
+            var modeField = new B.FieldDropdown([
+                ['singolo / multiplo', 'single'],
+                ['lista su una riga', 'split_list'],
+                ['lista su più righe', 'list']
+            ], function (newVal) {
+                if (blk.updateCountInput_) blk.updateCountInput_(newVal);
+                return newVal;
+            });
+            blk.appendDummyInput('MAIN')
+                .appendField('chiedi')
+                .appendField(modeField, 'INPUT_MODE')
+                .appendField('e salva in')
+                .appendField(varField, 'VAR');
+            blk.setInputsInline(true);
+            blk.setPreviousStatement(true, null);
+            blk.setNextStatement(true, null);
+            blk.setColour(CATEGORY_COLOURS.io);
+            blk.updateCountInput_ = function (mode) {
+                var hasCount = !!this.getInput('COUNT');
+                if (mode === 'list' && !hasCount) {
+                    var cntInp = this.appendValueInput('COUNT').appendField('elementi');
+                    if (this.workspace && !this.isInFlyout && cntInp && cntInp.connection && !cntInp.connection.targetBlock()) {
+                        try {
+                            var numBlk = this.workspace.newBlock('fg_expr_number');
+                            numBlk.setFieldValue(3, 'NUM');
+                            if (numBlk.initSvg) numBlk.initSvg();
+                            if (numBlk.render) numBlk.render();
+                            cntInp.connection.connect(numBlk.outputConnection);
+                        } catch (_) {}
+                    }
+                } else if (mode !== 'list' && hasCount) {
+                    this.removeInput('COUNT');
+                }
+            };
+        }
+
         B.Blocks['fg_input'] = attachExtraStateSupport({
             init: function () {
-                this.appendDummyInput()
-                    .appendField('chiedi')
-                    .appendField(new B.FieldDropdown([
-                        ['singolo / multiplo', 'single'],
-                        ['lista su una riga', 'split_list'],
-                        ['lista su più righe', 'list']
-                    ]), 'INPUT_MODE')
-                    .appendField('e salva in')
-                    .appendField(new B.FieldTextInput('x'), 'VAR');
-                this.setPreviousStatement(true, null);
-                this.setNextStatement(true, null);
-                this.setColour(CATEGORY_COLOURS.io);
+                initInputBlock(this, new B.FieldTextInput('x'));
                 this.setTooltip('Legge uno o più valori separati da virgola (testo libero)');
+            },
+            onExtraStateLoaded_: function (state) {
+                if (this.updateCountInput_) this.updateCountInput_((state && state.inputMode) || 'single');
             }
         }, { strip: false, inputMode: 'single', countExpr: '' });
 
         B.Blocks['fg_input_select'] = attachExtraStateSupport({
             init: function () {
                 var getOpts = FG.Blocks.getVarDropdownOptions || function () { return [['x', 'x']]; };
-                this.appendDummyInput()
-                    .appendField('chiedi')
-                    .appendField(new B.FieldDropdown([
-                        ['singolo / multiplo', 'single'],
-                        ['lista su una riga', 'split_list'],
-                        ['lista su più righe', 'list']
-                    ]), 'INPUT_MODE')
-                    .appendField('e salva in')
-                    .appendField(new B.FieldDropdown(getOpts), 'VAR');
-                this.setPreviousStatement(true, null);
-                this.setNextStatement(true, null);
-                this.setColour(CATEGORY_COLOURS.io);
+                initInputBlock(this, new B.FieldDropdown(getOpts));
                 this.setTooltip('Legge un valore salvandolo in una variabile già impostata');
+            },
+            onExtraStateLoaded_: function (state) {
+                if (this.updateCountInput_) this.updateCountInput_((state && state.inputMode) || 'single');
             }
         }, { strip: false, inputMode: 'single', countExpr: '' });
 

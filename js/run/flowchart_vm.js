@@ -673,7 +673,7 @@
                             scope[listName] = { type: s.varType || 'String', isArray: true, value: [] };
                             listTarget = scope[listName];
                         }
-                        var cntVal = Math.max(0, Math.trunc(await this._evalExpr(s.countExpr, scope, depth)));
+                        var cntVal = Math.max(0, Math.trunc(await this._evalExpr(s.countExpr || '3', scope, depth)));
                         var arrOut = [];
                         for (var li = 0; li < cntVal; li++) {
                             if (this.cb.onInputPrompt) this.cb.onInputPrompt(listName + '[' + li + ']');

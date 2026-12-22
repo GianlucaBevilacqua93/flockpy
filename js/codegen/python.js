@@ -620,7 +620,7 @@
                         var vInfoL = ctx.vars[vKeyL];
                         var vTypeL = s.varType || (vInfoL ? vInfoL.type : 'String');
                         var vPyL = genExprText(s.variable, ctx).text;
-                        var countPy = genExprText(s.countExpr, ctx).text;
+                        var countPy = genExprText(s.countExpr || '3', ctx).text;
                         var itemExpr = inCall;
                         if (vTypeL === 'Integer') itemExpr = 'int(' + inCall + ')';
                         else if (vTypeL === 'Real') itemExpr = 'float(' + inCall + ')';

@@ -182,9 +182,6 @@
             case 'Write':
                 return !(stmt.expression && stmt.expression.trim());
             case 'Input':
-                if (stmt.inputMode === 'list') {
-                    return !(stmt.variable && stmt.variable.trim() && stmt.countExpr && stmt.countExpr.trim());
-                }
                 return !(stmt.variable && stmt.variable.trim());
             case 'Read':
                 return !(stmt.variable && stmt.variable.trim());
@@ -256,8 +253,8 @@
             case 'Output':
                 return 'Scrivi ' + formatExprForDiagram(stmt.expression);
             case 'Input':
-                if (stmt.inputMode === 'list' && stmt.countExpr) {
-                    return 'Leggi ' + stmt.variable + ' [' + formatExprForDiagram(stmt.countExpr) + ']';
+                if (stmt.inputMode === 'list') {
+                    return 'Leggi ' + stmt.variable + ' [' + formatExprForDiagram(stmt.countExpr || '3') + ']';
                 }
                 if (stmt.inputMode === 'split_list') {
                     return 'Leggi lista ' + stmt.variable + ' (riga)';

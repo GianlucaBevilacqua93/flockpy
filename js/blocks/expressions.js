@@ -307,7 +307,7 @@
         B.Blocks['fg_expr_not'] = {
             init: function () {
                 this.appendValueInput('A').setCheck('Boolean')
-                    .appendField('non (not)');
+                    .appendField('NON');
                 this.setInputsInline(true);
                 this.setOutput(true, 'Boolean');
                 this.setColour(COLOUR_OPERATORS);
